@@ -1,0 +1,35 @@
+# How a link found on an investor-relations page is classified into a source type.
+# Checked in this order against "link text + URL" (case-insensitive); first match wins.
+# exclude: links matching any of these are skipped (governance policies, ESG data sheets, etc.).
+
+exclude: ['privacy', 'cookie', 'terms of use', 'code of conduct', 'articles of association', 'policy', 'charter',
+          'factsheet', 'presentation template', 'sustainability data', 'proxy card', 'form of proxy', 'dividend history']
+
+types:
+  earnings_webcast:
+    ['transcript', 'webcast', 'conference call', 'earnings call', 'analyst call', 'call script', 'prepared remarks',
+     '電話会議', '决算説明会', '決算説明会', '业绩说明会', '業績說明會', '컨퍼런스 ?콜', 'Telefonkonferenz']
+  annual_shareholders_document:
+    ['notice of (?:the )?annual general meeting', '\bagm\b', 'proxy statement', 'def ?14a', 'shareholders.? letter',
+     'letter to shareholders', 'annual general meeting', '\begm\b', 'general meeting', 'circular',
+     '股东大会', '股東大會', '株主総会', '招集通知', '주주총회', 'Hauptversammlung', 'assemblée générale',
+     'assembleia geral', 'algemene vergadering']
+  annual_report:
+    ['annual report', 'integrated report', 'universal registration document', 'document d.enregistrement universel',
+     '\burd\b', '10-?k', '20-?f', '40-?f', 'annual information form', 'strategic report', 'Geschäftsbericht',
+     'rapport annuel', 'jaarverslag', 'relatório (?:e contas|anual)', '(?<!半)年度报告', '(?<!半)年报', '年報', '有価証券報告書',
+     '統合報告書', '사업보고서', '연차보고서', 'التقرير السنوي']
+  earnings_report:
+    ['quarterly results', 'quarterly report', 'interim report', 'half[- ]year', 'semi[- ]annual', 'q[1-4]\b', '\b[1-4]q\b',
+     'results', 'earnings', 'trading update', 'financial statements', '10-?q', 'press release.*results',
+     '季度报告', '半年度报告', '季报', '中期報告', '決算短信', '四半期', '분기보고서', '반기보고서', '실적',
+     'Quartalsmitteilung', 'Halbjahresfinanzbericht', 'résultats', 'rapport semestriel', 'resultados']
+  relevant_fact:
+    ['press release', 'news release', 'announcement', 'ad[- ]hoc', 'material (?:fact|information|event)',
+     'regulatory news', '\brns\b', 'disclosure', 'stock exchange (?:release|filing|intimation)', 'intimation',
+     'outcome of board meeting', '8-?k', '6-?k', 'fato relevante', 'hecho relevante', 'communiqué',
+     '公告', '臨時報告書', '適時開示', '주요사항', '공시', 'Insiderinformation', 'إعلان']
+
+# Words that mark a page as an investor-relations entry point, used to find it from the homepage.
+ir_link_patterns: ['investor', '\bir\b', 'shareholder', 'aktionär', 'investisseur', 'investidor', 'inversionista',
+                   'beleggers', '投资者', '投資者', '株主', '投資家', '投資人', '투자', 'المستثمرين']

@@ -1,0 +1,30 @@
+[project]
+name = "aidisc"
+version = "0.1.0"
+description = "Mentions of Data/AI terms in company disclosures on the 15 largest stock exchanges, with per-sentence sentiment"
+requires-python = ">=3.10"
+dependencies = [
+  "requests>=2.31",
+  "beautifulsoup4>=4.12",
+  "lxml>=5",
+  "pdfplumber>=0.11",
+  "pypdf>=4",
+  "PyYAML>=6",
+  "pandas>=2",
+  "anthropic>=2.20",
+  "pydantic>=2",
+]
+
+[project.optional-dependencies]
+browser = ["playwright>=1.40"]
+notebook = ["jupyter"]
+test = ["pytest"]
+
+[project.scripts]
+aidisc = "aidisc.cli:main"
+
+[tool.setuptools.packages.find]
+include = ["aidisc*"]
+
+[tool.setuptools.package-data]
+aidisc = ["config/*.yaml"]

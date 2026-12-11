@@ -1,0 +1,65 @@
+# The 15 largest stock exchanges by domestic market capitalisation (WFE, ~2025).
+# Caveats: NSE and BSE list the same companies; SIX Swiss, Nasdaq Nordic and ASX are near-ties
+# with ranks 13-15; Euronext spans several countries. Edit freely.
+#
+# code            short id used in document ids and the database
+# country         country shown in the output (Euronext: taken from the company's ISIN instead)
+# isin_prefixes   domestic companies only: ISIN must start with one of these
+# wikidata_labels English labels of the exchange item(s) on Wikidata, resolved at run time
+# indices         Wikidata labels of indices whose members rank first (P361 "part of")
+# rank_by         after index membership: sitelinks (Wikipedia fame), revenue (P2139) or
+#                 paid_in_capital (TWSE open data)
+# index_csv       official constituent lists (symbol column) that rank before Wikidata membership
+# yahoo_suffix    appended to the local ticker to build the Yahoo Finance ticker
+# tz, close       local time zone and market close, used to compute the event date
+# filing_api      sec | esef | none  (none: company investor-relations site only)
+
+exchanges:
+  - {code: NYSE, name: New York Stock Exchange, country: United States, isin_prefixes: [US],
+     wikidata_labels: [New York Stock Exchange], indices: [S&P 500], rank_by: sitelinks,
+     yahoo_suffix: "", tz: America/New_York, close: "16:00", filing_api: sec}
+  - {code: NASDAQ, name: Nasdaq, country: United States, isin_prefixes: [US],
+     wikidata_labels: [Nasdaq], indices: [Nasdaq-100, S&P 500], rank_by: sitelinks,
+     yahoo_suffix: "", tz: America/New_York, close: "16:00", filing_api: sec}
+  - {code: SSE, name: Shanghai Stock Exchange, country: China, isin_prefixes: [CN],
+     wikidata_labels: [Shanghai Stock Exchange], indices: [SSE 50 Index], rank_by: sitelinks,
+     yahoo_suffix: ".SS", tz: Asia/Shanghai, close: "15:00", filing_api: none}
+  - {code: JPX, name: Japan Exchange Group, country: Japan, isin_prefixes: [JP],
+     wikidata_labels: [Tokyo Stock Exchange], indices: [Nikkei 225], rank_by: sitelinks,
+     yahoo_suffix: ".T", tz: Asia/Tokyo, close: "15:30", filing_api: none}
+  - {code: EURONEXT, name: Euronext, country: null, isin_prefixes: [FR, NL, BE, PT, IE, "NO", IT],
+     wikidata_labels: [Euronext Paris, Euronext Amsterdam, Euronext Brussels, Euronext Lisbon,
+                       Euronext Dublin, Oslo Stock Exchange, Borsa Italiana],
+     indices: [CAC 40, AEX index], rank_by: revenue,
+     yahoo_suffix: {FR: ".PA", NL: ".AS", BE: ".BR", PT: ".LS", IE: ".IR", "NO": ".OL", IT: ".MI"},
+     tz: Europe/Paris, close: "17:30", filing_api: esef}
+  - {code: HKEX, name: Hong Kong Exchanges and Clearing, country: Hong Kong, isin_prefixes: [HK, KY, BM, CN],
+     wikidata_labels: [Hong Kong Stock Exchange], indices: [Hang Seng Index], rank_by: sitelinks,
+     yahoo_suffix: ".HK", tz: Asia/Hong_Kong, close: "16:00", filing_api: none}
+  - {code: SZSE, name: Shenzhen Stock Exchange, country: China, isin_prefixes: [CN],
+     wikidata_labels: [Shenzhen Stock Exchange], indices: [SZSE Component Index], rank_by: sitelinks,
+     yahoo_suffix: ".SZ", tz: Asia/Shanghai, close: "15:00", filing_api: none}
+  - {code: NSE, index_csv: [https://niftyindices.com/IndexConstituent/ind_nifty50list.csv, https://niftyindices.com/IndexConstituent/ind_nifty500list.csv], name: National Stock Exchange of India, country: India, isin_prefixes: [IN],
+     wikidata_labels: [National Stock Exchange of India], indices: [NIFTY 50, NIFTY 500], rank_by: sitelinks,
+     yahoo_suffix: ".NS", tz: Asia/Kolkata, close: "15:30", filing_api: none}
+  - {code: BSE, index_csv: [https://niftyindices.com/IndexConstituent/ind_nifty50list.csv, https://niftyindices.com/IndexConstituent/ind_nifty500list.csv], name: BSE (Bombay Stock Exchange), country: India, isin_prefixes: [IN],
+     wikidata_labels: [Bombay Stock Exchange], indices: [NIFTY 50, NIFTY 500], rank_by: sitelinks,
+     yahoo_suffix: ".BO", tz: Asia/Kolkata, close: "15:30", filing_api: none}
+  - {code: LSE, name: London Stock Exchange, country: United Kingdom, isin_prefixes: [GB],
+     wikidata_labels: [London Stock Exchange], indices: [FTSE 100 Index], rank_by: sitelinks,
+     yahoo_suffix: ".L", tz: Europe/London, close: "16:30", filing_api: esef}
+  - {code: TSX, name: Toronto Stock Exchange (TMX), country: Canada, isin_prefixes: [CA],
+     wikidata_labels: [Toronto Stock Exchange], indices: [S&P/TSX 60], rank_by: sitelinks,
+     yahoo_suffix: ".TO", tz: America/Toronto, close: "16:00", filing_api: none}
+  - {code: TADAWUL, name: Saudi Exchange (Tadawul), country: Saudi Arabia, isin_prefixes: [SA],
+     wikidata_labels: [Saudi Stock Exchange], indices: [], rank_by: sitelinks,
+     yahoo_suffix: ".SR", tz: Asia/Riyadh, close: "15:00", filing_api: none}
+  - {code: XETRA, name: Deutsche Börse (Xetra/Frankfurt), country: Germany, isin_prefixes: [DE],
+     wikidata_labels: [Frankfurt Stock Exchange], indices: [DAX], rank_by: sitelinks,
+     yahoo_suffix: ".DE", tz: Europe/Berlin, close: "17:30", filing_api: esef}
+  - {code: TWSE, name: Taiwan Stock Exchange, country: Taiwan, isin_prefixes: [TW],
+     wikidata_labels: [Taiwan Stock Exchange], indices: [], rank_by: paid_in_capital,
+     yahoo_suffix: ".TW", tz: Asia/Taipei, close: "13:30", filing_api: none}
+  - {code: KRX, name: Korea Exchange, country: South Korea, isin_prefixes: [KR],
+     wikidata_labels: [Korea Exchange], indices: [KOSPI 200], rank_by: sitelinks,
+     yahoo_suffix: ".KS", tz: Asia/Seoul, close: "15:30", filing_api: none}

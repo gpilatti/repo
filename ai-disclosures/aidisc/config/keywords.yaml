@@ -1,0 +1,41 @@
+# Each word: the label stored in the "Word" column, and regex patterns that count as that word.
+# Patterns are case-insensitive unless the word sets case_sensitive: true.
+# Overlaps count once: the longest match wins ("generative AI" is not also counted as "AI").
+# generic: true marks noisy words; with --skip-generic their sentences are labelled neutral
+# without calling Claude.
+# Latin-script patterns get word boundaries automatically; CJK/Arabic patterns do not.
+
+words:
+  - word: generative AI
+    patterns: ['generative (?:AI|A\.I\.|artificial intelligence)', 'gen ?AI', 'generative KI', 'IA g[ée]n[ée]rative',
+               'IA generativa', '生成式人工智能', '生成式AI', '生成AI', '生成型AI', '생성형 ?AI', '생성형 ?인공지능',
+               'الذكاء الاصطناعي التوليدي']
+  - word: agentic AI
+    patterns: ['agentic (?:AI|artificial intelligence)', 'AI agents?', '智能体', 'AIエージェント', 'AI 에이전트']
+  - word: artificial intelligence
+    patterns: ['artificial intelligence', 'k[üu]nstliche[rn]? Intelligenz', 'intelligence artificielle',
+               'intelig[êe]ncia artificial', 'inteligencia artificial', 'intelligenza artificiale',
+               'kunstmatige intelligentie', '人工智能', '人工知能', '인공지능', 'الذكاء الاصطناعي']
+  - word: AI
+    case_sensitive: true
+    patterns: ['AI', 'A\.I\.', 'KI', 'IA']
+  - word: large language model
+    patterns: ['large language models?', '大语言模型', '大型语言模型', '大模型', '大規模言語モデル', '대규모 언어 ?모델',
+               'grands? mod[èe]les? de langage']
+  - word: LLM
+    case_sensitive: true
+    patterns: ['LLMs?']
+  - word: machine learning
+    patterns: ['machine[- ]learning', 'maschinelle[sn]? Lernen', 'apprentissage automatique', 'aprendizado de m[áa]quina',
+               'aprendizaje autom[áa]tico', '机器学习', '機械学習', '머신 ?러닝', '기계 ?학습', 'التعلم الآلي']
+  - word: deep learning
+    patterns: ['deep[- ]learning', '深度学习', 'ディープラーニング', '深層学習', '딥 ?러닝']
+  - word: data science
+    patterns: ['data scien(?:ce|tists?)', '数据科学', 'データサイエンス', '데이터 ?과학', '데이터 ?사이언스']
+  - word: big data
+    patterns: ['big data', '大数据', 'ビッグデータ', '빅 ?데이터', 'البيانات الضخمة']
+  - word: analytics
+    patterns: ['analytics', 'data analysis', '数据分析', 'データ分析', '데이터 ?분석', 'analyse de donn[ée]es', 'Datenanalyse']
+  - word: data
+    generic: true
+    patterns: ['data', 'Daten', 'donn[ée]es', 'dados', 'datos', 'dati', '数据', 'データ', '데이터', 'البيانات']
