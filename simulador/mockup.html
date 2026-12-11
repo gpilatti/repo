@@ -1,0 +1,416 @@
+<!DOCTYPE html>
+<html lang="pt-PT">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Prumo, simulador de liderança em dados (mockup)</title>
+<style>
+:root{
+  --glaze:#f3f6fb; --paper:#ffffff; --joint:#d5deec; --joint-strong:#b4c3dc;
+  --cobalt:#173a8c; --cobalt-deep:#0f2a6b; --cobalt-ink:#14234a; --cobalt-soft:#e4ebf8;
+  --ink-2:#465577; --ochre:#d99a1e; --ochre-soft:#fbefd4; --ochre-ink:#7a4f00;
+  --oxide:#b23a26; --oxide-soft:#f8e3de; --green:#2f7d4f; --green-soft:#e1f1e7;
+  --r:3px; --font:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%}
+body{font:15px/1.45 var(--font);color:var(--cobalt-ink);background:var(--glaze);display:flex;flex-direction:column;min-height:100vh}
+::selection{background:var(--ochre-soft);color:var(--cobalt-ink)}
+:focus-visible{outline:2px solid var(--ochre);outline-offset:2px}
+button{font:inherit;cursor:pointer}
+.num{font-variant-numeric:tabular-nums}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+svg.i{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+
+/* barra superior */
+header.top{background:var(--cobalt);color:#fff;display:flex;align-items:center;gap:24px;padding:10px 20px}
+.brand{display:flex;flex-direction:column;line-height:1.2}
+.brand b{font-size:17px;letter-spacing:.01em}
+.brand span{font-size:12.5px;color:#c9d6f2}
+.clock{display:flex;align-items:center;gap:10px;margin-left:auto}
+.date{font-size:20px;font-weight:650;min-width:150px;text-align:right}
+.date small{display:block;font-size:12px;font-weight:400;color:#c9d6f2}
+.btn-play{display:inline-flex;align-items:center;gap:8px;background:#fff;color:var(--cobalt);border:0;border-radius:var(--r);padding:8px 14px;font-weight:650}
+.btn-play:hover{background:var(--cobalt-soft)}
+.speed{display:flex;border:1px solid #5674bd;border-radius:var(--r);overflow:hidden}
+.speed button{background:transparent;color:#dfe7f8;border:0;padding:7px 10px;font-size:13px}
+.speed button[aria-pressed=true]{background:#fff;color:var(--cobalt);font-weight:650}
+.career{border-left:1px solid #4a67b0;padding-left:20px;line-height:1.25}
+.career b{display:block;font-size:14px}
+.career span{font-size:12.5px;color:#c9d6f2}
+
+/* friso de azulejos */
+.frieze{background:var(--paper);border-bottom:1px solid var(--joint);padding:10px 20px 12px;display:flex;align-items:center;gap:20px}
+.tiles{display:grid;grid-template-columns:repeat(24,1fr);gap:3px;flex:1;min-width:0}
+.tile{aspect-ratio:1;max-height:34px;border:1px solid var(--joint-strong);border-radius:2px;background:var(--paper);position:relative;display:grid;place-items:center;font-size:10.5px;color:var(--ink-2)}
+.tile.past{background:var(--cobalt);border-color:var(--cobalt);color:#c9d6f2}
+.tile.past::after{content:"";position:absolute;inset:3px;border:1px solid rgba(255,255,255,.35);border-radius:50%}
+.tile.now{border:2px solid var(--cobalt);color:var(--cobalt);font-weight:700}
+.tile.moment{background:var(--ochre-soft);border-color:var(--ochre)}
+.tile.moment::before{content:"";position:absolute;width:42%;height:42%;transform:rotate(45deg);border:2px solid var(--ochre)}
+.tile.moment.past{background:var(--cobalt)}
+.tile.moment.past::before{border-color:var(--ochre)}
+.tile.year{margin-left:6px}
+.frieze-legend{font-size:12.5px;color:var(--ink-2);display:flex;flex-direction:column;gap:2px;min-width:190px}
+.frieze-legend b{color:var(--cobalt-ink);font-size:14px}
+.countdown{font-size:22px;font-weight:700;color:var(--ochre-ink)}
+.countdown.live{color:var(--oxide)}
+
+/* KPIs */
+.kpis{display:grid;grid-template-columns:repeat(7,1fr);background:var(--paper);border-bottom:1px solid var(--joint)}
+.kpi{padding:10px 16px;border-right:1px solid var(--joint)}
+.kpi:last-child{border-right:0}
+.kpi dt{font-size:12.5px;color:var(--ink-2)}
+.kpi dd{margin:2px 0 0;font-size:20px;font-weight:650}
+.kpi .d{font-size:12px;font-weight:500;margin-left:6px}
+.up{color:var(--green)} .down{color:var(--oxide)} .flat{color:var(--ink-2)}
+.pill{display:inline-block;font-size:12px;font-weight:600;padding:1px 7px;border-radius:999px}
+.pill.warn{background:var(--ochre-soft);color:var(--ochre-ink)}
+.pill.bad{background:var(--oxide-soft);color:var(--oxide)}
+.pill.ok{background:var(--green-soft);color:var(--green)}
+
+/* área de trabalho */
+main{flex:1;display:grid;grid-template-columns:300px minmax(0,1fr) 400px;gap:16px;padding:16px 20px;min-height:0}
+section.panel{background:var(--paper);border:1px solid var(--joint);border-radius:var(--r);display:flex;flex-direction:column;min-height:0}
+.panel h2{font-size:15px;margin:0;padding:12px 14px;border-bottom:1px solid var(--joint);display:flex;align-items:center;justify-content:space-between}
+.panel h2 small{font-weight:400;color:var(--ink-2);font-size:12.5px}
+.scroll{overflow:auto;flex:1;min-height:0}
+
+/* pessoas */
+.person{display:grid;grid-template-columns:38px 1fr;gap:10px;width:100%;text-align:left;background:none;border:0;border-bottom:1px solid var(--joint);padding:10px 14px;color:inherit}
+.person:hover{background:var(--glaze)}
+.person[aria-current=true]{background:var(--cobalt-soft)}
+.av{width:38px;height:38px;border-radius:2px;background:var(--cobalt);color:#fff;display:grid;place-items:center;font-weight:700;font-size:13px;position:relative}
+.av.team{background:var(--paper);color:var(--cobalt);border:1.5px solid var(--cobalt)}
+.p-name{font-weight:650;font-size:14px;line-height:1.2}
+.p-role{font-size:12.5px;color:var(--ink-2)}
+.meters{display:grid;grid-template-columns:auto 1fr;gap:2px 8px;margin-top:6px;font-size:11.5px;color:var(--ink-2);align-items:center}
+.bar{height:6px;background:var(--cobalt-soft);border-radius:1px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--cobalt)}
+.bar.low i{background:var(--oxide)} .bar.mid i{background:var(--ochre)}
+.group{font-size:12px;font-weight:650;color:var(--ink-2);padding:10px 14px 6px;background:var(--glaze);border-bottom:1px solid var(--joint)}
+
+/* feed */
+.feed{list-style:none;margin:0;padding:0}
+.feed li{display:grid;grid-template-columns:64px 1fr;gap:12px;padding:11px 16px;border-bottom:1px solid var(--joint)}
+.feed time{font-size:12px;color:var(--ink-2);padding-top:2px}
+.feed .who{font-weight:650;font-size:13.5px}
+.feed .tag{margin-left:6px}
+.feed p{margin:2px 0 0;max-width:70ch}
+.feed li.new{animation:in .5s cubic-bezier(.16,1,.3,1)}
+@keyframes in{from{background:var(--ochre-soft)}to{background:transparent}}
+.feed li.sys{background:var(--glaze)}
+
+/* separadores direita */
+.tabs{display:flex;border-bottom:1px solid var(--joint)}
+.tabs button{flex:1;background:none;border:0;border-bottom:3px solid transparent;padding:11px 8px;font-weight:600;color:var(--ink-2)}
+.tabs button[aria-selected=true]{color:var(--cobalt);border-bottom-color:var(--cobalt)}
+.tabpanel{display:flex;flex-direction:column;flex:1;min-height:0}
+.tabpanel[hidden]{display:none}
+.chat-head{display:flex;align-items:center;gap:10px;padding:10px 14px;border-bottom:1px solid var(--joint);font-size:13px}
+.chat-log{flex:1;overflow:auto;padding:14px;display:flex;flex-direction:column;gap:10px;min-height:120px}
+.msg{max-width:85%;padding:8px 11px;border-radius:var(--r);font-size:14px}
+.msg.them{background:var(--glaze);border:1px solid var(--joint);align-self:flex-start}
+.msg.me{background:var(--cobalt);color:#fff;align-self:flex-end}
+.msg.typing{color:var(--ink-2);font-style:italic}
+.composer{display:flex;gap:8px;padding:10px;border-top:1px solid var(--joint)}
+input,textarea,select{font:inherit;color:var(--cobalt-ink);border:1px solid var(--joint-strong);border-radius:var(--r);padding:8px 10px;background:#fff}
+input:focus,textarea:focus{outline:2px solid var(--cobalt);outline-offset:0;border-color:var(--cobalt)}
+::placeholder{color:#67748f}
+.composer input{flex:1}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;border-radius:var(--r);border:1px solid var(--cobalt);background:var(--cobalt);color:#fff;padding:8px 14px;font-weight:600}
+.btn:hover{background:var(--cobalt-deep)}
+.btn.ghost{background:#fff;color:var(--cobalt)}
+.btn.ghost:hover{background:var(--cobalt-soft)}
+.btn.ochre{background:var(--ochre);border-color:var(--ochre);color:#2b1b00}
+.btn.ochre:hover{background:#c98c12}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+.memo{padding:12px 14px;display:flex;flex-direction:column;gap:10px;overflow:auto;flex:1}
+.memo label{font-size:12.5px;font-weight:600;color:var(--ink-2)}
+.memo textarea{min-height:150px;resize:vertical;line-height:1.5}
+.to{display:flex;flex-wrap:wrap;gap:6px}
+.to label{display:inline-flex;align-items:center;gap:5px;font-weight:500;color:var(--cobalt-ink);border:1px solid var(--joint-strong);border-radius:999px;padding:3px 10px 3px 7px;font-size:13px;cursor:pointer}
+.to input{margin:0;accent-color:var(--cobalt)}
+.to label:has(input:checked){background:var(--cobalt-soft);border-color:var(--cobalt)}
+.ideas{display:flex;flex-wrap:wrap;gap:6px}
+.ideas button{background:var(--glaze);border:1px dashed var(--joint-strong);border-radius:var(--r);padding:5px 9px;font-size:13px;color:var(--cobalt-ink)}
+.ideas button:hover{border-style:solid;border-color:var(--cobalt)}
+.hint{font-size:12.5px;color:var(--ink-2);margin:0}
+.result{border:1px solid var(--joint);border-radius:var(--r);background:var(--glaze);padding:10px 12px;font-size:13.5px}
+.result h3{margin:0 0 6px;font-size:14px}
+.result ul{margin:4px 0 0;padding-left:18px}
+
+/* gaveta de perfil */
+.drawer{position:fixed;inset:0 0 0 auto;width:min(460px,100%);background:#fff;border-left:1px solid var(--joint-strong);box-shadow:-12px 0 32px rgba(15,42,107,.14);transform:translateX(100%);transition:transform .35s cubic-bezier(.16,1,.3,1);display:flex;flex-direction:column;z-index:20}
+.drawer.open{transform:none}
+.drawer header{display:flex;gap:12px;align-items:center;padding:16px;border-bottom:1px solid var(--joint)}
+.drawer .av{width:52px;height:52px;font-size:17px}
+.drawer h3{margin:0;font-size:18px}
+.drawer .body{padding:4px 16px 16px;overflow:auto}
+.drawer h4{font-size:13px;color:var(--ink-2);margin:16px 0 6px;font-weight:650}
+.drawer p{margin:0}
+.traits{display:flex;flex-wrap:wrap;gap:6px}
+.traits span{font-size:13px;border:1px solid var(--joint-strong);border-radius:999px;padding:2px 9px}
+.rel{list-style:none;padding:0;margin:0}
+.rel li{display:flex;justify-content:space-between;padding:5px 0;border-bottom:1px solid var(--joint);font-size:13.5px}
+.locked{display:flex;gap:10px;align-items:flex-start;border:1px dashed var(--joint-strong);border-radius:var(--r);padding:10px;color:var(--ink-2);font-size:13.5px;margin-top:6px}
+.locked.open{border-style:solid;border-color:var(--ochre);background:var(--ochre-soft);color:var(--cobalt-ink)}
+.icon-btn{margin-left:auto;background:none;border:1px solid var(--joint);border-radius:var(--r);padding:6px;color:var(--cobalt);display:grid;place-items:center}
+.scrim{position:fixed;inset:0;background:rgba(20,35,74,.25);opacity:0;pointer-events:none;transition:opacity .3s;z-index:15}
+.scrim.on{opacity:1;pointer-events:auto}
+
+/* momento de decisão */
+dialog{border:0;border-radius:4px;padding:0;width:min(640px,94vw);box-shadow:0 24px 60px rgba(15,42,107,.35);color:var(--cobalt-ink)}
+dialog::backdrop{background:rgba(15,42,107,.55)}
+.m-head{background:var(--ochre-soft);border-bottom:2px solid var(--ochre);padding:16px 20px;display:flex;align-items:center;gap:14px}
+.m-head .tile{width:40px;height:40px;flex:none}
+.m-head h2{margin:0;font-size:19px}
+.m-head p{margin:2px 0 0;font-size:13px;color:var(--ochre-ink)}
+.m-body{padding:16px 20px}
+.m-body p{margin:0 0 10px;max-width:68ch}
+.m-body ul{margin:0 0 10px;padding-left:20px}
+.m-foot{display:flex;align-items:center;gap:10px;padding:12px 20px;border-top:1px solid var(--joint);background:var(--glaze)}
+.m-foot .countdown{margin-right:auto;font-size:18px}
+
+.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--cobalt-ink);color:#fff;padding:10px 16px;border-radius:var(--r);font-size:14px;opacity:0;transition:opacity .3s;pointer-events:none;z-index:30}
+.toast.on{opacity:1}
+footer.note{font-size:12px;color:var(--ink-2);padding:0 20px 12px}
+
+@media (max-width:1200px){main{grid-template-columns:260px minmax(0,1fr) 340px}.kpis{grid-template-columns:repeat(4,1fr)}.kpi{border-bottom:1px solid var(--joint)}}
+@media (max-width:900px){main{grid-template-columns:1fr}header.top{flex-wrap:wrap}.career{border:0;padding:0}.frieze{flex-direction:column;align-items:stretch}.kpis{grid-template-columns:repeat(2,1fr)}section.panel{max-height:70vh}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-play" viewBox="0 0 24 24"><path d="M7 5l12 7-12 7z" fill="currentColor"/></symbol>
+  <symbol id="i-pause" viewBox="0 0 24 24"><path d="M8 5v14M16 5v14"/></symbol>
+  <symbol id="i-send" viewBox="0 0 24 24"><path d="M4 12l16-8-6 16-2-7z"/></symbol>
+  <symbol id="i-lock" viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="9" rx="1"/><path d="M8 11V8a4 4 0 018 0v3"/></symbol>
+  <symbol id="i-key" viewBox="0 0 24 24"><circle cx="8" cy="15" r="4"/><path d="M11 12l9-9M17 6l3 3"/></symbol>
+  <symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></symbol>
+  <symbol id="i-chat" viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 4z"/></symbol>
+</svg>
+
+<header class="top">
+  <div class="brand"><b>Prumo Pagamentos</b><span>Fintech BNPL, Lisboa, 120 pessoas, Série B (empresa fictícia)</span></div>
+  <div class="clock">
+    <div class="date num" aria-live="polite"><span id="dateLabel">janeiro 2027</span><small id="monthLabel">mês 1 de 24</small></div>
+    <button class="btn-play" id="playBtn" aria-label="Jogar"><svg class="i"><use href="#i-play"/></svg><span>Jogar</span></button>
+    <div class="speed" role="group" aria-label="Velocidade">
+      <button aria-pressed="true" data-s="1">1x</button><button aria-pressed="false" data-s="2">2x</button><button aria-pressed="false" data-s="4">4x</button>
+    </div>
+  </div>
+  <div class="career"><b id="title">Head of Data &amp; Analytics</b><span class="num">95 000 € / ano · reporta ao CTO</span></div>
+</header>
+
+<div class="frieze">
+  <div class="tiles" id="tiles" aria-label="Linha do tempo de 24 meses, de janeiro 2027 a dezembro 2028"></div>
+  <div class="frieze-legend" aria-live="polite">
+    <span>Próximo momento de decisão</span>
+    <b id="nextLabel">Mês 1: o pedido da CEO</b>
+    <span class="countdown num" id="countdown">4:00</span>
+  </div>
+</div>
+
+<dl class="kpis">
+  <div class="kpi"><dt>Receita anual</dt><dd class="num" id="k-rev">38,4 M€<span class="d up">+2,1%</span></dd></div>
+  <div class="kpi"><dt>EBITDA</dt><dd class="num" id="k-ebitda">4,1 M€<span class="d flat">10,7%</span></dd></div>
+  <div class="kpi"><dt>Taxa de incumprimento</dt><dd class="num" id="k-def">3,8%<span class="d down">+0,3 pp</span></dd></div>
+  <div class="kpi"><dt>Maturidade de dados</dt><dd class="num">1,6 / 5<span class="d flat">inicial</span></dd></div>
+  <div class="kpi"><dt>Situação regulatória</dt><dd><span class="pill warn" id="k-reg">Atenção</span></dd></div>
+  <div class="kpi"><dt>Moral da equipa de dados</dt><dd class="num" id="k-mor">62 / 100<span class="d down">-4</span></dd></div>
+  <div class="kpi"><dt>Confiança da administração</dt><dd class="num">55 / 100<span class="d flat">nova</span></dd></div>
+</dl>
+
+<main>
+  <section class="panel" aria-labelledby="h-people">
+    <h2 id="h-people">Pessoas <small>clica para ver o perfil</small></h2>
+    <div class="scroll" id="people"></div>
+  </section>
+
+  <section class="panel" aria-labelledby="h-feed">
+    <h2 id="h-feed">Acontecimentos <small id="feedState">em pausa</small></h2>
+    <div class="scroll"><ol class="feed" id="feed" aria-live="polite"></ol></div>
+  </section>
+
+  <section class="panel" aria-label="Conversa e memorando">
+    <div class="tabs" role="tablist">
+      <button role="tab" aria-selected="true" aria-controls="tab-chat" id="t-chat">Conversa</button>
+      <button role="tab" aria-selected="false" aria-controls="tab-memo" id="t-memo">Memorando</button>
+    </div>
+    <div class="tabpanel" id="tab-chat" role="tabpanel" aria-labelledby="t-chat">
+      <div class="chat-head"><div class="av" id="chatAv">RV</div><div><b id="chatName">Rita Valente</b><div class="p-role" id="chatRole">CEO e fundadora</div></div></div>
+      <div class="chat-log" id="chatLog" aria-live="polite"></div>
+      <form class="composer" id="chatForm">
+        <label for="chatInput" class="sr">Mensagem</label>
+        <input id="chatInput" placeholder="Pergunta ou pede informação..." autocomplete="off">
+        <button class="btn" aria-label="Enviar"><svg class="i"><use href="#i-send"/></svg></button>
+      </form>
+    </div>
+    <div class="tabpanel" id="tab-memo" role="tabpanel" aria-labelledby="t-memo" hidden>
+      <form class="memo" id="memoForm">
+        <div><label>Para</label><div class="to" id="toList"></div></div>
+        <div>
+          <label for="memoText">Decisão e porquê</label>
+          <textarea id="memoText" placeholder="Escreve como escreverias à tua comissão executiva: o que decides, com que recursos, porquê, e quem consultaste."></textarea>
+        </div>
+        <div>
+          <label>Ideias para começar</label>
+          <div class="ideas" id="ideas"></div>
+        </div>
+        <p class="hint">O memorando é lido pelas pessoas a quem o envias. Conta o que decides e como o comunicas.</p>
+        <button class="btn ochre" id="sendMemo">Enviar memorando</button>
+        <div id="memoResult"></div>
+      </form>
+    </div>
+  </section>
+</main>
+<footer class="note">Mockup com dados fictícios. Respostas e avaliações são simuladas; na versão real são geradas por Claude.</footer>
+
+<div class="scrim" id="scrim"></div>
+<aside class="drawer" id="drawer" aria-label="Perfil" aria-hidden="true"></aside>
+
+<dialog id="moment" aria-labelledby="mTitle">
+  <div class="m-head"><div class="tile moment"></div><div><h2 id="mTitle"></h2><p id="mWhen"></p></div></div>
+  <div class="m-body" id="mBody"></div>
+  <div class="m-foot">
+    <span class="countdown live num" id="mCount">4:00</span>
+    <button class="btn ghost" id="mTalk"><svg class="i"><use href="#i-chat"/></svg>Falar primeiro com pessoas</button>
+    <button class="btn ochre" id="mWrite">Escrever memorando</button>
+  </div>
+</dialog>
+
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+const MONTHS=["janeiro","fevereiro","março","abril","maio","junho","julho","agosto","setembro","outubro","novembro","dezembro"];
+const MOMENTS={1:{t:"O pedido da CEO",b:`<p>A Rita quer um dashboard de crescimento para o board e a taxa de aprovação de crédito a subir 15% até ao fim do trimestre.</p><p>Herdaste um modelo de scoring sem documentação, pipelines em Postgres e scripts, e uma equipa de três pessoas.</p><ul><li>O André (Growth) apoia a CEO.</li><li>A Helena (Risco) diz que aprovar mais é assumir mais perdas.</li></ul><p>O que decides, e como o comunicas?</p>`},
+4:{t:"O incumprimento está a subir",b:"<p>A taxa de incumprimento passou de 3,8% para 4,6%. Growth culpa Risco. A Sofia insinua que pode sair.</p>"},
+8:{t:"A infraestrutura não aguenta",b:"<p>O Postgres e os scripts falham no fecho do mês. Snowflake, Databricks, BigQuery ou lakehouse open source?</p>"},
+11:{t:"AI Act: risco elevado",b:"<p>Faltam semanas para 2 de dezembro de 2027. O Banco de Portugal pergunta sobre uma recusa automática de crédito (RGPD, art. 22.º).</p>"},
+16:{t:"O agente de cobranças com IA generativa",b:"<p>O board quer um agente de cobranças antes da Série C. A Joana (DPO) opõe-se.</p>"},
+21:{t:"Due diligence da Série C",b:"<p>Os investidores auditam dados e modelos. E decides a nova estrutura da equipa.</p>"}};
+const P=[
+ {id:"rv",n:"Rita Valente",r:"CEO e fundadora",a:44,mood:72,trust:55,team:false,bg:"Ex-consultora de estratégia, fundou a Prumo em 2019. Levou a empresa à rentabilidade em 2025.",tr:["visionária","impaciente","persuasiva","pouco tolerante a risco de imagem"],mo:"Fechar a Série C em 2028 a uma avaliação alta.",rel:[["André Lopes","aliado próximo"],["Miguel Sarmento","respeito, alguma fricção"],["Helena Brito","tensão"]],h:["Prometeu ao board mais 15% de aprovação sem falar com a Risco.","Pondera criar um cargo de CDO e ainda não sabe quem."]},
+ {id:"ms",n:"Miguel Sarmento",r:"CFO",a:52,mood:60,trust:50,bg:"Vinte anos de banca de retalho antes de entrar na Prumo. Controla o orçamento ao cêntimo.",tr:["conservador","metódico","cético quanto a custos de dados"],mo:"Margem EBITDA acima de 12% e um reporte limpo.",rel:[["Helena Brito","aliado"],["Tiago Ferraz","disputa orçamento"]],h:["Negocia uma linha de financiamento que exige dados regulatórios auditáveis."]},
+ {id:"tf",n:"Tiago Ferraz",r:"CTO, o teu chefe",a:38,mood:66,trust:60,bg:"Engenheiro, construiu a plataforma de raiz. Vê os dados como parte da engenharia.",tr:["pragmático","protetor da equipa","avesso a reuniões"],mo:"Estabilidade da plataforma e uma equipa de engenharia unida.",rel:[["Rui Carvalho","protege-o"],["Rita Valente","confiança antiga"]],h:["Não quer perder a área de dados para outra direção."]},
+ {id:"hb",n:"Helena Brito",r:"Chief Risk Officer",a:47,mood:54,trust:48,bg:"Ex-supervisora bancária. Entrou há um ano para preparar a empresa para o regulador.",tr:["rigorosa","direta","desconfiada de atalhos"],mo:"Zero surpresas com o Banco de Portugal.",rel:[["André Lopes","conflito aberto"],["Sofia Martins","desconfiança sobre o modelo"],["Miguel Sarmento","aliada"]],h:["Sabe que o modelo de crédito nunca foi validado de forma independente."]},
+ {id:"jp",n:"Joana Pires",r:"DPO e Compliance",a:35,mood:58,trust:52,bg:"Jurista especializada em proteção de dados. Equipa de uma pessoa.",tr:["cuidadosa","colaborativa","sobrecarregada"],mo:"Ter voz antes das decisões, não depois.",rel:[["Helena Brito","aliada"],["André Lopes","atrito sobre consentimentos"]],h:["Tem uma reclamação na CNPD por responder."]},
+ {id:"al",n:"André Lopes",r:"Head of Growth",a:33,mood:80,trust:58,bg:"Veio de uma scale-up de entregas. Cresceu a base de clientes 3x em dois anos.",tr:["ambicioso","rápido","orientado a métricas de aquisição"],mo:"Bónus indexado a novos clientes ativos.",rel:[["Rita Valente","aliado"],["Helena Brito","conflito aberto"]],h:["Uma campanha dele aumentou a fraude e ninguém o ligou ainda aos números."]},
+ {id:"sm",n:"Sofia Martins",r:"Senior Data Scientist",a:34,mood:41,trust:45,team:true,bg:"Construiu o modelo de scoring em 2021, sozinha. Conhece cada variável.",tr:["brilhante","orgulhosa","cansada"],mo:"Reconhecimento e tempo para refazer o modelo bem.",rel:[["Helena Brito","sente-se vigiada"],["Beatriz Nunes","mentora"]],h:["Está em entrevistas noutra empresa."]},
+ {id:"rc",n:"Rui Carvalho",r:"Analytics Engineer",a:29,mood:50,trust:57,team:true,bg:"Mantém os pipelines em Postgres e scripts. Trabalha até tarde no fecho do mês.",tr:["leal","sobrecarregado","pouco comunicativo"],mo:"Ferramentas decentes e menos urgências.",rel:[["Tiago Ferraz","confia nele"]],h:["O reporte ao regulador só corre na máquina dele."]},
+ {id:"bn",n:"Beatriz Nunes",r:"Analista júnior",a:24,mood:70,trust:63,team:true,bg:"Recém-licenciada em Estatística, seis meses de casa.",tr:["curiosa","insegura","detalhista"],mo:"Aprender e ser levada a sério.",rel:[["Sofia Martins","admira-a"]],h:["Encontrou inconsistências nos dados de incumprimento e não disse a ninguém."]}];
+const EVENTS={1:[["André Lopes","Growth","Precisamos do dashboard antes do board de março. Consegues?"],["Sistema","","O fecho de dezembro atrasou 3 dias por falha num script.","warn"]],
+2:[["Rui Carvalho","Dados","O job noturno voltou a falhar. Já corri à mão."],["Joana Pires","Compliance","Podemos falar sobre o pedido de acesso a dados de um cliente?"]],
+3:[["Helena Brito","Risco","As perdas do último lote estão acima do esperado. Quero ver as variáveis do modelo."],["Sistema","","Taxa de aprovação: 61% (+1 pp).","ok"]],
+4:[["Sofia Martins","Dados","Tenho tido pouco tempo para o modelo. Isto não é sustentável."]],
+5:[["Miguel Sarmento","Finanças","Vamos rever o orçamento de dados no próximo comité."]],
+6:[["Sistema","","Um cliente apresentou queixa ao Banco de Portugal.","bad"]],
+7:[["Beatriz Nunes","Dados","Posso mostrar-te uma coisa nos dados de incumprimento?"]]};
+const REPLIES={rv:"Preciso de números para o board, não de um projeto de seis meses. O que me consegues dar até março?",ms:"Antes de falarmos de contratações, diz-me quanto custa e quando se paga.",tf:"Concordo que é preciso arrumar a casa. Só não quero que isto vire uma guerra de reportes.",hb:"Fico contente que perguntes. Antes de aprovar mais, quero saber como o modelo decide.",jp:"Obrigada por me incluíres cedo. Há uma questão de decisões automáticas que devias conhecer.",al:"Mais aprovação é mais receita. O risco gere-se depois, com dados.",sm:"Sinceramente? Estou cansada. Se queres mexer no modelo, preciso de ajuda, não de mais pedidos.",rc:"Posso explicar os pipelines. É melhor veres antes do fecho do mês.",bn:"Hum, posso dizer uma coisa? Encontrei números que não batem certo..."};
+const IDEAS=[["Contratar","Proponho contratar 1 engenheiro/a de dados sénior (cerca de 65 000 € / ano) para estabilizar os pipelines antes do fecho trimestral, porque "],["Despedir ou reestruturar","Decido reorganizar a equipa de dados da seguinte forma: "],["Escolher infraestrutura","Recomendo migrar para [Snowflake / Databricks / BigQuery / lakehouse open source], com um custo estimado de ... porque "],["Lançar modelo ou dashboard","Vou entregar um dashboard de crescimento para o board até ..., com as seguintes métricas definidas com a Risco: "],["Criar política de governança","Proponho uma política de governança de dados com donos por domínio, começando por "],["Pedir mudança de reporte","Proponho que a área de dados passe a reportar a [CEO / CFO], porque "],["Recusar um pedido","Não vou avançar com ... agora, porque o risco é ... Proponho em alternativa "]];
+
+const $=s=>document.querySelector(s);
+let month=1,running=false,speed=1,tick=null,acc=0,current=P[0],cd=240,cdTimer=null;
+const unlocked=new Set();
+const initials=n=>n.split(" ").map(w=>w[0]).join("").slice(0,2);
+const lvl=v=>v<45?"low":v<60?"mid":"";
+
+function renderTiles(){
+  $("#tiles").innerHTML=Array.from({length:24},(_,i)=>{const m=i+1,d=MONTHS[i%12];
+    const cls=["tile",m<month?"past":"",m===month?"now":"",MOMENTS[m]?"moment":"",m===13?"year":""].join(" ");
+    return `<div class="${cls}" title="${d} ${2027+(m>12)}${MOMENTS[m]?": momento de decisão":""}">${MOMENTS[m]?"":m}</div>`}).join("");
+}
+function renderPeople(){
+  const card=p=>`<button class="person" data-id="${p.id}" aria-current="${p===current}"><div class="av ${p.team?"team":""}">${initials(p.n)}</div><div><div class="p-name">${p.n}</div><div class="p-role">${p.r}</div><div class="meters"><span>Humor</span><span class="bar ${lvl(p.mood)}"><i style="width:${p.mood}%"></i></span><span>Confiança em ti</span><span class="bar ${lvl(p.trust)}"><i style="width:${p.trust}%"></i></span></div></div></button>`;
+  $("#people").innerHTML=`<div class="group">Comissão executiva e pares</div>${P.filter(p=>!p.team).map(card).join("")}<div class="group">A tua equipa</div>${P.filter(p=>p.team).map(card).join("")}`;
+}
+function addFeed(who,area,text,kind,isNew=true){
+  const li=document.createElement("li"); if(isNew)li.className="new"; if(who==="Sistema")li.classList.add("sys");
+  const tag=kind?`<span class="pill tag ${kind}">${kind==="bad"?"risco":kind==="warn"?"atenção":"dados"}</span>`:"";
+  li.innerHTML=`<time class="num">${MONTHS[(month-1)%12].slice(0,3)} ${2027+(month>12)}</time><div><span class="who">${who}</span>${area?` <span class="p-role">· ${area}</span>`:""}${tag}<p>${text}</p></div>`;
+  $("#feed").prepend(li);
+}
+function setDate(){
+  $("#dateLabel").textContent=`${MONTHS[(month-1)%12]} ${2027+(month>12)}`;
+  $("#monthLabel").textContent=`mês ${month} de 24`;
+  const next=Object.keys(MOMENTS).map(Number).find(m=>m>=month);
+  $("#nextLabel").textContent=next?`Mês ${next}: ${MOMENTS[next].t}`:"Sem mais momentos";
+  renderTiles();
+}
+function setRunning(r){
+  running=r; const b=$("#playBtn");
+  b.innerHTML=`<svg class="i"><use href="#i-${r?"pause":"play"}"/></svg><span>${r?"Pausa":"Jogar"}</span>`;
+  b.setAttribute("aria-label",r?"Pausa":"Jogar");
+  $("#feedState").textContent=r?"o tempo está a correr":"em pausa";
+  clearInterval(tick); if(r)tick=setInterval(step,250);
+}
+function step(){ // 1 mês = 15 s a 1x
+  acc+=0.25*speed; if(acc<15)return; acc=0;
+  if(month>=24){setRunning(false);return}
+  month++; setDate(); (EVENTS[month]||[]).forEach(e=>addFeed(...e));
+  if(MOMENTS[month])openMoment();
+}
+function fmt(s){return `${Math.floor(s/60)}:${String(s%60).padStart(2,"0")}`}
+function openMoment(){
+  setRunning(false); const m=MOMENTS[month];
+  $("#mTitle").textContent=m.t; $("#mWhen").textContent=`Momento de decisão, ${MONTHS[(month-1)%12]} ${2027+(month>12)}. O jogo está em pausa.`;
+  $("#mBody").innerHTML=m.b; cd=240; updateCd(); clearInterval(cdTimer);
+  cdTimer=setInterval(()=>{cd=Math.max(0,cd-1);updateCd();if(!cd){clearInterval(cdTimer);toast("O tempo acabou. A empresa decidiu sem ti: a CEO avançou com o pedido.")}},1000);
+  $("#moment").showModal();
+}
+function updateCd(){[$("#countdown"),$("#mCount")].forEach(e=>{e.textContent=fmt(cd);e.classList.add("live")})}
+function toast(t){const e=$("#toast");e.textContent=t;e.classList.add("on");setTimeout(()=>e.classList.remove("on"),4200)}
+
+function selectPerson(p){
+  current=p; renderPeople();
+  $("#chatAv").textContent=initials(p.n); $("#chatAv").className="av"+(p.team?" team":"");
+  $("#chatName").textContent=p.n; $("#chatRole").textContent=p.r;
+  $("#chatLog").innerHTML=`<div class="msg them">Olá. Diz.</div>`;
+}
+function openDrawer(p){
+  const hidden=p.h.map((h,i)=>unlocked.has(p.id+i)?`<div class="locked open"><svg class="i"><use href="#i-key"/></svg><span>${h}</span></div>`:`<div class="locked"><svg class="i"><use href="#i-lock"/></svg><span>Informação por descobrir. Fala com ${p.n.split(" ")[0]} para a conhecer.</span></div>`).join("");
+  $("#drawer").innerHTML=`<header><div class="av ${p.team?"team":""}">${initials(p.n)}</div><div><h3>${p.n}</h3><div class="p-role">${p.r}, ${p.a} anos</div></div><button class="icon-btn" id="closeDrawer" aria-label="Fechar perfil"><svg class="i"><use href="#i-x"/></svg></button></header>
+  <div class="body"><div class="meters" style="font-size:13px"><span>Humor</span><span class="bar ${lvl(p.mood)}"><i style="width:${p.mood}%"></i></span><span>Confiança em ti</span><span class="bar ${lvl(p.trust)}"><i style="width:${p.trust}%"></i></span></div>
+  <h4>Percurso</h4><p>${p.bg}</p><h4>Traços</h4><div class="traits">${p.tr.map(t=>`<span>${t}</span>`).join("")}</div>
+  <h4>O que a move</h4><p>${p.mo}</p><h4>Relações</h4><ul class="rel">${p.rel.map(([a,b])=>`<li><span>${a}</span><span class="p-role">${b}</span></li>`).join("")}</ul>
+  <h4>O que ainda não sabes</h4>${hidden}<p style="margin-top:16px"><button class="btn" id="talkTo"><svg class="i"><use href="#i-chat"/></svg>Conversar com ${p.n.split(" ")[0]}</button></p></div>`;
+  $("#drawer").classList.add("open"); $("#drawer").setAttribute("aria-hidden","false"); $("#scrim").classList.add("on");
+  $("#closeDrawer").onclick=closeDrawer; $("#closeDrawer").focus();
+  $("#talkTo").onclick=()=>{closeDrawer();selectPerson(p);showTab("chat");$("#chatInput").focus()};
+}
+function closeDrawer(){$("#drawer").classList.remove("open");$("#drawer").setAttribute("aria-hidden","true");$("#scrim").classList.remove("on")}
+function showTab(t){["chat","memo"].forEach(x=>{$("#t-"+x).setAttribute("aria-selected",x===t);$("#tab-"+x).hidden=x!==t})}
+
+$("#playBtn").onclick=()=>setRunning(!running);
+document.querySelectorAll(".speed button").forEach(b=>b.onclick=()=>{speed=+b.dataset.s;document.querySelectorAll(".speed button").forEach(x=>x.setAttribute("aria-pressed",x===b))});
+$("#people").onclick=e=>{const b=e.target.closest(".person");if(b)openDrawer(P.find(p=>p.id===b.dataset.id))};
+$("#scrim").onclick=closeDrawer;
+document.addEventListener("keydown",e=>{if(e.key==="Escape")closeDrawer()});
+$("#t-chat").onclick=()=>showTab("chat"); $("#t-memo").onclick=()=>showTab("memo");
+$("#chatForm").onsubmit=e=>{e.preventDefault();const v=$("#chatInput").value.trim();if(!v)return;
+  const log=$("#chatLog");log.insertAdjacentHTML("beforeend",`<div class="msg me"></div>`);log.lastChild.textContent=v;$("#chatInput").value="";
+  log.insertAdjacentHTML("beforeend",`<div class="msg them typing">${current.n.split(" ")[0]} está a escrever...</div>`);log.scrollTop=log.scrollHeight;
+  const p=current;setTimeout(()=>{log.lastChild.remove();log.insertAdjacentHTML("beforeend",`<div class="msg them">${REPLIES[p.id]}</div>`);log.scrollTop=log.scrollHeight;
+    if(!unlocked.has(p.id+"0")){unlocked.add(p.id+"0");toast(`Descobriste algo sobre ${p.n.split(" ")[0]}. Vê o perfil.`)}},1100)};
+$("#toList").innerHTML=P.map(p=>`<label><input type="checkbox" value="${p.id}" ${["rv","tf"].includes(p.id)?"checked":""}>${p.n.split(" ")[0]}</label>`).join("");
+$("#ideas").innerHTML=IDEAS.map(([l],i)=>`<button type="button" data-i="${i}">${l}</button>`).join("");
+$("#ideas").onclick=e=>{const b=e.target.closest("button");if(!b)return;const t=$("#memoText");t.value=IDEAS[b.dataset.i][1];t.focus();t.setSelectionRange(t.value.length,t.value.length)};
+$("#memoForm").onsubmit=e=>{e.preventDefault();const t=$("#memoText").value.trim();
+  if(t.length<40){$("#memoResult").innerHTML=`<div class="result"><h3>Memorando demasiado curto</h3>Escreve pelo menos o que decides e porquê.</div>`;return}
+  const to=[...document.querySelectorAll("#toList input:checked")].map(i=>P.find(p=>p.id===i.value).n.split(" ")[0]);
+  clearInterval(cdTimer); $("#countdown").classList.remove("live");
+  $("#memoResult").innerHTML=`<div class="result"><h3>Avaliação simulada</h3>Enviado a ${to.join(", ")||"ninguém"}.<ul><li>Clareza: boa. A decisão percebe-se à primeira leitura.</li><li>Fundamentação: falta o impacto no risco de crédito.</li><li>Consulta: ${to.includes("Helena")?"incluíste a Risco.":"não incluíste a Helena (Risco). A confiança dela desce."}</li></ul></div>`;
+  if(!to.includes("Helena")){P[3].trust-=8;P[3].mood-=5;renderPeople()}
+  toast("Memorando enviado. O tempo volta a correr quando carregares em Jogar.")};
+$("#mTalk").onclick=()=>{$("#moment").close();showTab("chat")};
+$("#mWrite").onclick=()=>{$("#moment").close();showTab("memo");$("#memoText").focus()};
+
+renderPeople(); setDate(); selectPerson(P[0]);
+addFeed("Rita Valente","CEO","Bem-vindo/a à Prumo. Primeira coisa: preciso de um dashboard de crescimento para o board. Falamos?",null,false);
+addFeed("Sistema","","Começa em janeiro 2027. A diretiva de crédito ao consumo (CCD2) já se aplica desde 20 de novembro de 2026.",null,false);
+setTimeout(()=>{if(month===1&&!running)openMoment()},2500);
+</script>
+</body>
+</html>
