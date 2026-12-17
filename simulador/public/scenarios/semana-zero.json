@@ -34,7 +34,7 @@
     }
   ],
   "events": [
-    { "month": 2, "from": "Joana Pires", "text": "Lembrete: a nova diretiva de crédito aos consumidores (CCD2) aplica-se a partir de 20 de novembro. Vai haver perguntas sobre os modelos de decisão." },
+    { "month": 2, "from": "Joana Pires", "text": "A nova diretiva do crédito aos consumidores (CCD2) aplica-se a partir de 20 de novembro, mas Portugal ainda não a transpôs. O BNPL passa a estar abrangido. Vamos ter de decidir se cumprimos já." },
     { "month": 3, "from": "Rita Valente", "text": "Em janeiro assumes o cargo a sério. Conto contigo." }
   ],
   "randomEvents": []
