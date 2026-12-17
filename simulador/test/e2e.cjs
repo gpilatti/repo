@@ -22,6 +22,17 @@ const ok = (c, m) => { if (!c) { console.error("FALHOU:", m); process.exitCode =
       : { headline: "Um mandato prudente.", people: [{ personId: "rv", verdict: "Queria mais velocidade." }], moments: [{ month: 1, comparison: "Bem." }], lessons: ["Medir antes de prometer."] };
     await route.fulfill({ json: res });
   });
+  // placar: usa a função real com um KV em memória
+  const { postScore, getBoard } = await import("../functions/api/room.js");
+  const store = new Map();
+  const kvEnv = { GAME_KEY: "turma", ROOMS: { put: async (k, v, o) => store.set(k, o.metadata), list: async ({ prefix }) => ({ keys: [...store].filter(([k]) => k.startsWith(prefix)).map(([name, metadata]) => ({ name, metadata })) }) } };
+  const roomRoute = async (route) => {
+    const q = route.request();
+    const req = new Request(q.url(), { method: q.method(), headers: q.headers(), body: q.method() === "POST" ? q.postData() : undefined });
+    const res = await (q.method() === "POST" ? postScore(req, kvEnv) : getBoard(req, kvEnv));
+    await route.fulfill({ status: res.status, json: await res.json() });
+  };
+  await p.route("**/api/room*", roomRoute);
   await p.clock.install();
   await p.goto(url + "?sala=abc");
   await p.fill("#sTeam", "Equipa Azul"); await p.fill("#sKey", "turma");
@@ -53,6 +64,18 @@ const ok = (c, m) => { if (!c) { console.error("FALHOU:", m); process.exitCode =
   await p.waitForSelector("text=Medir antes de prometer", { timeout: 5000 }).catch(() => {});
   ok(await p.isVisible("#end"), "jogo termina com debrief");
   await p.screenshot({ path: ".impeccable/review/game-end.png" });
+  ok(["over", "fired"].includes(store.get("ABC:equipa azul")?.status), "pontuação final publicada na sala");
+  const board = await b.newPage({ viewport: { width: 1600, height: 900 } });
+  board.on("pageerror", (e) => errs.push(e.message));
+  await board.route("**/api/room*", roomRoute);
+  for (const [team, total, month, fired] of [["Lisboa Data", 71, 14, ""], ["Os Analíticos", 38, 12, "x"], ["Equipa Norte", 55, 15, ""]])
+    await postScore(new Request("http://x/api/room", { method: "POST", headers: { "x-game-key": "turma" }, body: JSON.stringify({ room: "ABC", team, scenario: "Prumo", title: "Head of Data & Analytics", month, months: 24, total, fired }) }), kvEnv);
+  await board.goto(url + "placar.html?sala=abc");
+  await board.waitForSelector("text=Equipa Azul");
+  ok((await board.textContent("#rows")).includes(String(store.get("ABC:equipa azul").total)), "placar mostra a equipa e a pontuação");
+  await board.screenshot({ path: ".impeccable/review/board.png" });
+  await board.goto(url + "placar.html"); await board.click("#pNew");
+  ok(/^[A-Z2-9]{5}$/.test(await board.inputValue("#pRoom")), "placar gera código de sala");
   ok(errs.length === 0, "sem erros na página " + errs.join(" | "));
   await b.close(); server.close();
 })();

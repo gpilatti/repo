@@ -200,3 +200,25 @@ footer.note{font-size:12px;color:var(--ink-2);padding:0 20px 12px}
 @media print{header.top,.frieze,.kpis,main,footer.note{display:none} dialog{position:static;box-shadow:none;width:100%}}
 .memo > div > label{display:block;margin-bottom:5px}
 .memo textarea{width:100%}
+
+[hidden]{display:none!important}
+
+/* placar projetado: letra grande, lê-se ao fundo da sala */
+body.board{font-size:20px}
+.room-code{font-size:30px;font-weight:700;letter-spacing:.08em}
+.board-main{display:block;padding:28px 40px;max-width:1300px;width:100%;margin:0 auto}
+.board-pick{max-width:640px;display:flex;flex-direction:column;gap:16px}
+.board-pick .row{align-items:flex-end}
+.board-join{margin:0 0 18px;color:var(--ink-2)}
+.board-join b{color:var(--cobalt-ink)}
+.board-table{width:100%;border-collapse:collapse;background:var(--paper);border:1px solid var(--joint)}
+.board-table th{text-align:left;font-size:15px;color:var(--ink-2);font-weight:600;padding:10px 18px;border-bottom:2px solid var(--joint-strong)}
+.board-table td{padding:14px 18px;white-space:nowrap;border-bottom:1px solid var(--joint)}
+.board-table .r{text-align:right}
+.board-table .score{font-size:30px;font-weight:700;color:var(--cobalt)}
+.board-table tr:first-child .score{color:var(--ochre-ink)}
+.board-table tr.fired td{color:var(--ink-2)}
+.board-table tr.fired .score{color:var(--oxide)}
+.board-table .tag{font-size:14px;font-weight:600;padding:2px 8px;border-radius:var(--r);background:var(--cobalt-soft);color:var(--cobalt);margin-left:8px}
+.board-table .tag.bad{background:var(--oxide-soft);color:var(--oxide)}
+.board-main .hint{font-size:16px;margin-top:14px}

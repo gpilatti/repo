@@ -33,7 +33,8 @@ $("#start").addEventListener("cancel", (e) => e.preventDefault());
 $("#startForm").onsubmit = (e) => {
   const team = $("#sTeam").value.trim();
   if (!team) { e.preventDefault(); $("#sErr").textContent = T.needTeam; return; }
-  cfg = { team, scenario: $("#sScenario").value, mode: document.querySelector("[name=mode]:checked").value, room: $("#sRoom").value.trim().toUpperCase(), key: $("#sKey").value };
+  cfg = { team, scenario: $("#sScenario").value, mode: document.querySelector("[name=mode]:checked").value, room: $("#sRoom").value.toUpperCase().replace(/[^A-Z0-9-]/g, ""), key: $("#sKey").value };
+  if (cfg.mode === "class" && cfg.room.length < 3) { e.preventDefault(); $("#sErr").textContent = T.needRoom; return; }
   sc = catalog[cfg.scenario];
   st = newGame(sc, seedFrom(cfg.room || team)); // mesma sala, mesmos acontecimentos
   begin();
@@ -58,6 +59,17 @@ function begin(resumed = false) {
   selectPerson(current);
   const m = momentNow(sc, st);
   if (m && !st.decisions.some((d) => d.moment === m.month)) setTimeout(() => openMoment(m), 600);
+  publish();
+}
+
+// Em modo aula, envia a pontuação para o placar da sala. Falhas não interrompem o jogo.
+function publish() {
+  if (cfg.mode !== "class" || !cfg.room) return;
+  const s = score(sc, st);
+  fetch("api/room", {
+    method: "POST", headers: { "content-type": "application/json", "x-game-key": cfg.key },
+    body: JSON.stringify({ room: cfg.room, team: cfg.team, scenario: sc.title, title: sc.career.ladder[st.career.level].title, month: st.month, months: sc.months, total: s.total, fired: st.fired || "", over: st.over }),
+  }).catch(() => {});
 }
 
 // ---------- render ----------
@@ -151,6 +163,7 @@ function step() {
   res.feed.forEach(addFeed);
   renderAll(); save();
   if (st.over) return finish();
+  publish();
   if (res.moment) openMoment(res.moment);
 }
 $("#playBtn").onclick = () => setRunning(!running);
@@ -275,6 +288,7 @@ $("#memoForm").onsubmit = async (e) => {
 async function finish() {
   setRunning(false); clearInterval(cdTimer);
   const s = score(sc, st);
+  publish();
   $("#eTitle").textContent = st.fired ? T.firedTitle : T.endTitle;
   $("#eSub").textContent = `${cfg.team} · ${sc.title}`;
   const dims = s.dims.map((d) => `<div><dt>${esc(d.label)} (${Math.round(d.weight * 100)}%)</dt><dd class="num">${d.value}</dd></div>`).join("");
