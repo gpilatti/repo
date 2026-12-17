@@ -1,0 +1,107 @@
+{
+  "id": "ai-business-case",
+  "extends": "prumo",
+  "title": "Do caso de negócio ao valor: um projeto de IA",
+  "intro": "A CEO quer um projeto de IA com retorno visível em 18 meses. Tu escreves o caso de negócio, constróis, pões em produção e tens de provar o valor ao CFO. Mesma empresa, mesmas pessoas.",
+  "startYear": 2027,
+  "startMonth": 1,
+  "months": 18,
+  "secondsPerMonth": 12,
+  "decisionSeconds": 240,
+  "cumulativeCostKpi": "costToDate",
+  "trustKpi": "cfoCredibility",
+  "kpis": [
+    { "id": "promisedValue", "label": "Valor prometido", "unit": "M€/ano", "start": 0, "min": 0, "max": 10, "decimals": 1, "settable": true },
+    { "id": "realizedValue", "label": "Valor realizado", "unit": "M€/ano", "start": 0, "min": 0, "max": 10, "decimals": 2 },
+    { "id": "costToDate", "label": "Custo acumulado", "unit": "M€", "start": 0, "min": 0, "max": 20, "decimals": 2, "lowerIsBetter": true },
+    { "id": "adoption", "label": "Adoção no processo", "unit": "%", "start": 0, "min": 0, "max": 100, "decimals": 0, "maxStep": 10 },
+    { "id": "modelPerf", "label": "Qualidade do modelo", "unit": "/100", "start": 0, "min": 0, "max": 100, "decimals": 0, "maxStep": 5 },
+    { "id": "cfoCredibility", "label": "Credibilidade junto do CFO", "unit": "/100", "start": 50, "min": 0, "max": 100, "decimals": 0, "maxStep": 8 },
+    { "id": "regulatory", "label": "Conformidade", "unit": "/100", "start": 65, "min": 0, "max": 100, "decimals": 0, "maxStep": 8 },
+    { "id": "live", "label": "Em produção", "unit": "", "start": 0, "min": 0, "max": 1, "hidden": true },
+    { "id": "baseline", "label": "Baseline medida", "unit": "", "start": 0, "min": 0, "max": 1, "hidden": true },
+    { "id": "measured", "label": "Grupo de controlo", "unit": "", "start": 0, "min": 0, "max": 1, "hidden": true },
+    { "id": "monitored", "label": "Monitorização", "unit": "", "start": 0, "min": 0, "max": 1, "hidden": true }
+  ],
+  "dynamics": [
+    { "if": { "kpi": "live", "op": ">=", "value": 1 }, "target": "realizedValue", "const": -0.2, "terms": [["adoption", 0.004], ["modelPerf", 0.002]] },
+    { "if": { "kpi": "live", "op": ">=", "value": 1 }, "target": "adoption", "const": -1 },
+    { "if": { "kpi": "live", "op": ">=", "value": 1 }, "target": "modelPerf", "const": -1.5, "terms": [["monitored", 1.5]] },
+    { "target": "cfoCredibility", "const": -0.3 },
+    { "target": "regulatory", "const": -0.5 }
+  ],
+  "score": [
+    { "id": "value", "label": "Valor capturado", "weight": 0.35, "terms": [{ "kpi": "realizedValue", "from": 0, "to": 2.5 }, { "special": "netValue" }] },
+    { "id": "credibility", "label": "Credibilidade do caso", "weight": 0.25, "terms": [{ "kpi": "cfoCredibility", "from": 0, "to": 100 }, { "special": "promiseGap" }] },
+    { "id": "compliance", "label": "Conformidade", "weight": 0.15, "terms": [{ "kpi": "regulatory", "from": 0, "to": 100 }] },
+    { "id": "team", "label": "Saúde da equipa", "weight": 0.15, "terms": [{ "special": "teamMood" }] },
+    { "id": "career", "label": "Carreira", "weight": 0.1, "terms": [{ "special": "career" }] }
+  ],
+  "career": {
+    "firedBy": "Rita Valente",
+    "startReportsTo": "cto",
+    "ladder": [
+      { "title": "Head of Data & Analytics", "salaryK": 95 },
+      { "title": "Director of Data & AI", "salaryK": 125 }
+    ],
+    "promote": [
+      { "minMonth": 14, "if": { "kpi": "cfoCredibility", "op": ">=", "value": 75 } }
+    ],
+    "fireIf": [
+      { "kpi": "cfoCredibility", "op": "<", "value": 15, "reason": "O CFO deixou de acreditar nos teus números. O projeto passa para outra pessoa e tu sais." },
+      { "kpi": "regulatory", "op": "<", "value": 15, "reason": "O projeto expôs a empresa ao regulador. Precisamos de outra liderança." },
+      { "kpi": "costToDate", "op": ">", "value": 4, "reason": "Gastámos mais de 4 milhões sem retorno. O board fechou o projeto e a tua posição." }
+    ],
+    "reportingLines": {
+      "cto": { "label": "ao CTO", "effects": { "people": { "tf": { "trust": 10 } } } },
+      "cfo": { "label": "ao CFO", "effects": { "kpis": { "cfoCredibility": 6 }, "people": { "tf": { "mood": -10, "trust": -15 }, "ms": { "trust": 10 } } } },
+      "ceo": { "label": "à CEO", "effects": { "people": { "tf": { "mood": -15, "trust": -20 }, "rv": { "trust": 5 } } } }
+    }
+  },
+  "initiatives": [
+    { "id": "baseline_measurement", "label": "Medir a baseline do processo atual", "months": 1, "monthlyCostK": 5, "onDone": { "kpis": { "baseline": 1, "cfoCredibility": 6 }, "people": { "ms": { "trust": 8 } } } },
+    { "id": "data_assessment", "label": "Avaliação de disponibilidade e qualidade dos dados", "months": 1, "monthlyCostK": 6, "onDone": { "kpis": { "modelPerf": 5 }, "people": { "rc": { "trust": 5 } } } },
+    { "id": "data_remediation", "label": "Corrigir os dados de origem", "months": 3, "monthlyCostK": 15, "onDone": { "kpis": { "modelPerf": 15 } } },
+    { "id": "build_inhouse", "label": "Construir o modelo internamente", "months": 5, "monthlyCostK": 40, "runCostK": 8, "onDone": { "kpis": { "modelPerf": 55 }, "team": { "mood": 6 } } },
+    { "id": "buy_vendor", "label": "Comprar solução de fornecedor", "months": 3, "monthlyCostK": 25, "runCostK": 15, "onDone": { "kpis": { "modelPerf": 45 }, "people": { "sm": { "mood": -6 } } } },
+    { "id": "finetune_llm", "label": "Afinar um modelo de linguagem de fornecedor", "months": 4, "monthlyCostK": 30, "runCostK": 20, "onDone": { "kpis": { "modelPerf": 50, "regulatory": -5 } } },
+    { "id": "ai_act_assessment", "label": "Classificação AI Act e documentação técnica", "months": 2, "monthlyCostK": 10, "onDone": { "kpis": { "regulatory": 15 }, "people": { "jp": { "trust": 10 }, "hb": { "trust": 6 } } } },
+    { "id": "dpia", "label": "Avaliação de impacto sobre proteção de dados", "months": 2, "monthlyCostK": 6, "onDone": { "kpis": { "regulatory": 10 }, "people": { "jp": { "trust": 8 } } } },
+    { "id": "golive", "label": "Pôr o modelo em produção", "months": 1, "monthlyCostK": 10, "onDone": { "kpis": { "live": 1, "adoption": 15 } } },
+    { "id": "pilot_ab", "label": "Piloto com grupo de controlo", "months": 2, "monthlyCostK": 6, "onDone": { "kpis": { "measured": 1, "cfoCredibility": 5 } } },
+    { "id": "mlops_monitoring", "label": "Monitorização e retreino em produção", "months": 2, "monthlyCostK": 8, "runCostK": 3, "onDone": { "kpis": { "monitored": 1, "modelPerf": 5 } } },
+    { "id": "change_management", "label": "Gestão da mudança com a equipa de cobranças", "months": 3, "monthlyCostK": 12, "onDone": { "kpis": { "adoption": 35 } } },
+    { "id": "process_redesign", "label": "Redesenhar o processo à volta do modelo", "months": 2, "monthlyCostK": 8, "onDone": { "kpis": { "adoption": 20 } } },
+    { "id": "benefit_tracking", "label": "Acordo de captura de benefícios assinado pelo dono do processo", "months": 1, "monthlyCostK": 4, "onDone": { "kpis": { "cfoCredibility": 8 }, "people": { "ms": { "trust": 10 } } } }
+  ],
+  "moments": [
+    { "month": 1, "title": "O caso de negócio", "brief": ["A Rita quer um projeto de IA com retorno visível em 18 meses. O board aprovou até 2 M€.", "Candidatos óbvios: priorizar cobranças com machine learning, detetar fraude, ou um assistente de IA generativa para apoio ao cliente.", "Escreve o caso de negócio: o caso de uso, o valor que prometes (em M€ por ano), como o vais medir, o custo, os riscos e quando paras se não funcionar.", "O Miguel vai ler cada número."], "expert": "Escolher o caso de uso onde o valor é mensurável e o processo tem dono. Prometer um intervalo prudente, não o cenário otimista. Medir a baseline antes de construir. Definir critérios de paragem. Incluir custos de operação, não só de construção. Classificar o risco AI Act desde o início.", "default": { "text": "Sem caso de negócio, a CEO anunciou ao board um valor de 4 M€ por ano.", "effects": { "kpis": { "promisedValue": 4, "cfoCredibility": -10 } } } },
+    { "month": 4, "title": "A realidade dos dados", "brief": ["A avaliação dos dados chegou: 30% dos registos de contacto de cobrança estão incompletos e o histórico tem uma quebra em 2024.", "A Sofia diz que o modelo prometido não é possível com estes dados. O André diz para avançar na mesma.", "Corriges os dados, mudas de abordagem, ou renegocias o valor prometido?"], "expert": "Renegociar cedo é sinal de maturidade, não de fraqueza. Atualizar o caso de negócio com os dados reais, corrigir a origem dos dados com o dono do processo e escolher construir ou comprar pela qualidade alcançável e pelo custo total. Comunicar ao CFO antes de ele descobrir.", "default": { "text": "O projeto avançou sem ajustar nada. A equipa sabe que o número prometido não é realista.", "effects": { "people": { "sm": { "mood": -8 } }, "team": { "trust": -4 } } } },
+    { "month": 8, "title": "Pôr em produção", "brief": ["O modelo está pronto para produção. O André quer ligar já.", "A Joana pergunta pela avaliação de impacto e pela classificação AI Act. A Helena quer supervisão humana.", "Ligas já, ligas em piloto, ou esperas?"], "expert": "Ir para produção em piloto com grupo de controlo: é a única forma de provar valor causal. Fechar antes a classificação AI Act e a avaliação de impacto, e definir supervisão humana e monitorização. O valor que não se mede não existe para o CFO.", "default": { "text": "O modelo foi ligado a todo o processo sem piloto nem controlo.", "effects": { "kpis": { "live": 1, "adoption": 10, "regulatory": -8 } } } },
+    { "month": 11, "title": "Ninguém usa o modelo", "brief": ["O modelo funciona, mas a equipa de cobranças ignora as recomendações em 70% dos casos.", "O responsável de cobranças diz que o modelo não percebe os clientes. Os incentivos da equipa continuam iguais.", "O que fazes para o valor aparecer?"], "expert": "O valor está na mudança do processo, não na precisão do modelo. Envolver o dono do processo, mudar incentivos e rotinas, explicar as recomendações, e acordar com ele a captura de benefícios. Melhorar o modelo agora é a resposta errada.", "default": { "text": "Ninguém mexeu no processo. A adoção continua a cair.", "effects": { "kpis": { "adoption": -10 } } } },
+    { "month": 16, "title": "A revisão de valor", "brief": ["O board pede o valor realizado face ao caso de negócio.", "O Miguel quer saber quanto do resultado vem do modelo e quanto viria de qualquer forma.", "Escalas, ajustas ou fechas o projeto?"], "expert": "Apresentar valor causal (grupo de controlo) contra a baseline, com custo total incluindo operação. Assumir a diferença face ao prometido e explicar porquê. Escalar só se o valor marginal pagar o custo de operação; fechar é uma decisão legítima e mostra disciplina.", "default": { "text": "Sem resposta preparada, o board congelou o projeto.", "effects": { "kpis": { "cfoCredibility": -12 } } } }
+  ],
+  "events": [
+    { "month": 2, "from": "Miguel Sarmento", "text": "Antes de gastarmos, quero saber qual é a situação de partida. Quanto custa hoje o processo?" },
+    { "month": 3, "from": "Rui Carvalho", "text": "Estive a olhar para os dados de cobranças. Há muitos campos vazios.", "kind": "warn", "effects": { "kpis": { "modelPerf": -3 } } },
+    { "month": 6, "from": "Joana Pires", "text": "Ninguém me pediu ainda a avaliação de impacto. Quando falamos?", "kind": "warn" },
+    { "month": 9, "if": { "kpi": "regulatory", "op": "<", "value": 50 }, "from": "Helena Brito", "text": "O modelo está a decidir sobre clientes sem documentação nem supervisão humana. Vou levar isto à comissão de risco.", "kind": "bad", "effects": { "kpis": { "cfoCredibility": -6 } } },
+    { "month": 10, "if": { "kpi": "live", "op": ">=", "value": 1 }, "from": "Responsável de cobranças", "text": "A minha equipa não confia nas recomendações. Continuamos a ligar pela ordem de sempre.", "kind": "warn", "effects": { "kpis": { "adoption": -10 } } },
+    { "month": 12, "if": { "kpi": "measured", "op": "<", "value": 1 }, "from": "Miguel Sarmento", "text": "Como sei que a melhoria vem do modelo e não da sazonalidade?", "kind": "warn", "effects": { "kpis": { "cfoCredibility": -8 } } },
+    { "month": 15, "if": { "kpi": "promisedValue", "op": ">", "value": 3 }, "from": "Miguel Sarmento", "text": "O valor prometido parece cada vez mais longe. O board vai perguntar.", "kind": "warn", "effects": { "kpis": { "cfoCredibility": -5 } } },
+    { "month": 17, "if": { "kpi": "measured", "op": "<", "value": 1 }, "from": "Board", "text": "Sem prova causal, o board desconta o valor reportado em 50%.", "kind": "bad", "effects": { "kpis": { "cfoCredibility": -15 } } },
+    { "month": 17, "if": { "kpi": "realizedValue", "op": ">=", "value": 1 }, "from": "Rita Valente", "text": "O board aprovou escalar o projeto a outras áreas.", "kind": "ok", "effects": { "kpis": { "cfoCredibility": 10 } } }
+  ],
+  "randomEvents": [
+    { "p": 0.05, "minMonth": 6, "from": "Fornecedor", "text": "O preço da API do modelo vai subir 25% no próximo trimestre.", "kind": "warn", "effects": { "kpis": { "cfoCredibility": -3 } } },
+    { "p": 0.05, "minMonth": 9, "from": "Sistema", "text": "Incidente: o modelo recomendou contactar clientes em situação de insolvência.", "kind": "bad", "effects": { "kpis": { "regulatory": -6 } } }
+  ],
+  "ideas": [
+    ["Escrever o caso de negócio", "Caso de uso: ... Valor esperado: entre ... e ... M€ por ano, medido como ... Baseline: ... Custo de construção: ... Custo de operação: ... por ano. Riscos: ... Paramos se ... até ..."],
+    ["Construir ou comprar", "Proponho [construir internamente / comprar a fornecedor / afinar um modelo de linguagem] porque "],
+    ["Medir o valor", "Para provar o valor, proponho um piloto com grupo de controlo em que "],
+    ["Conformidade", "Antes de ir para produção, fazemos a classificação AI Act e a avaliação de impacto, com a Joana e a Helena como responsáveis por "],
+    ["Adoção", "Para a equipa de cobranças usar o modelo, proponho mudar "],
+    ["Renegociar ou fechar", "Proponho rever o valor prometido para ... porque ... / Proponho fechar o projeto porque "]
+  ]
+}

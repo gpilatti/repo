@@ -1,0 +1,143 @@
+{
+  "id": "prumo",
+  "title": "Prumo: liderar dados numa fintech",
+  "company": "Prumo Pagamentos, fintech BNPL em Lisboa, 120 pessoas, Série B, rentável (empresa fictícia)",
+  "intro": "Acabaste de entrar como Head of Data & Analytics. Herdaste uma equipa de três pessoas, um modelo de crédito sem documentação e pipelines em Postgres e scripts. Tens 24 meses.",
+  "startYear": 2027,
+  "startMonth": 1,
+  "months": 24,
+  "secondsPerMonth": 15,
+  "decisionSeconds": 240,
+  "runRateCostKpi": "ebitda",
+  "trustKpi": "boardTrust",
+  "kpis": [
+    { "id": "revenue", "label": "Receita anual", "unit": "M€", "start": 38.4, "min": 0, "max": 200, "decimals": 1, "maxStep": 1.0 },
+    { "id": "ebitda", "label": "EBITDA", "unit": "M€", "start": 4.1, "min": -50, "max": 100, "decimals": 2, "maxStep": 0.3 },
+    { "id": "defaultRate", "label": "Taxa de incumprimento", "unit": "%", "start": 3.8, "min": 1.5, "max": 15, "decimals": 2, "maxStep": 0.3, "lowerIsBetter": true },
+    { "id": "maturity", "label": "Maturidade de dados", "unit": "/5", "start": 1.6, "min": 1, "max": 5, "decimals": 1, "maxStep": 0.2 },
+    { "id": "regulatory", "label": "Situação regulatória", "unit": "/100", "start": 60, "min": 0, "max": 100, "decimals": 0, "maxStep": 8 },
+    { "id": "boardTrust", "label": "Confiança da administração", "unit": "/100", "start": 55, "min": 0, "max": 100, "decimals": 0, "maxStep": 8 }
+  ],
+  "dynamics": [
+    { "target": "revenue", "const": 0.35, "terms": [["defaultRate", -0.05]] },
+    { "target": "ebitda", "const": 0.1, "terms": [["defaultRate", -0.025]] },
+    { "target": "defaultRate", "const": 0.1, "terms": [["maturity", -0.05]] },
+    { "target": "regulatory", "const": -0.8, "terms": [["maturity", 0.4]] },
+    { "target": "boardTrust", "const": -0.3 }
+  ],
+  "score": [
+    { "id": "value", "label": "Valor da empresa", "weight": 0.3, "terms": [{ "kpi": "ebitda", "from": 2, "to": 8 }, { "kpi": "revenue", "from": 30, "to": 55 }] },
+    { "id": "maturity", "label": "Maturidade de dados", "weight": 0.25, "terms": [{ "kpi": "maturity", "from": 1, "to": 5 }] },
+    { "id": "regulatory", "label": "Situação regulatória", "weight": 0.2, "terms": [{ "kpi": "regulatory", "from": 0, "to": 100 }] },
+    { "id": "team", "label": "Saúde da equipa", "weight": 0.15, "terms": [{ "special": "teamMood" }] },
+    { "id": "career", "label": "Carreira", "weight": 0.1, "terms": [{ "special": "career" }] }
+  ],
+  "economics": {
+    "employerCostFactor": 1.25,
+    "hireLeadMonths": [2, 3],
+    "recruiterFeePct": 0.2,
+    "fireCostMonths": 3,
+    "quitBelowMood": 30
+  },
+  "career": {
+    "firedBy": "Rita Valente",
+    "startReportsTo": "cto",
+    "ladder": [
+      { "title": "Head of Data & Analytics", "salaryK": 95 },
+      { "title": "Director of Data & AI", "salaryK": 125 },
+      { "title": "VP Data & AI, comissão executiva", "salaryK": 160 }
+    ],
+    "promote": [
+      { "minMonth": 8, "if": { "kpi": "boardTrust", "op": ">=", "value": 72 } },
+      { "minMonth": 16, "if": { "kpi": "boardTrust", "op": ">=", "value": 82 } }
+    ],
+    "fireIf": [
+      { "kpi": "boardTrust", "op": "<", "value": 20, "reason": "A administração perdeu a confiança em ti. Vamos seguir caminhos diferentes." },
+      { "kpi": "regulatory", "op": "<", "value": 15, "reason": "Depois do processo do regulador, precisamos de outra pessoa a liderar os dados." },
+      { "kpi": "ebitda", "op": "<", "value": 0, "reason": "Com o EBITDA negativo, o board exige cortes. A tua posição foi extinta." }
+    ],
+    "reportingLines": {
+      "cto": { "label": "ao CTO", "effects": { "people": { "tf": { "trust": 10 } } } },
+      "cfo": { "label": "ao CFO", "effects": { "kpis": { "regulatory": 3 }, "people": { "tf": { "mood": -10, "trust": -15 }, "ms": { "trust": 10 } } } },
+      "ceo": { "label": "à CEO", "effects": { "kpis": { "boardTrust": 5 }, "people": { "tf": { "mood": -15, "trust": -20 }, "rv": { "trust": 5 } } } }
+    }
+  },
+  "initiatives": [
+    { "id": "growth_dashboard", "label": "Dashboard de crescimento para o board", "months": 2, "monthlyCostK": 8, "onDone": { "kpis": { "boardTrust": 6, "maturity": 0.1 }, "people": { "rv": { "trust": 8 }, "al": { "trust": 6 } } } },
+    { "id": "approval_push", "label": "Subir a taxa de aprovação sem rever o modelo", "months": 1, "monthlyCostK": 0, "onDone": { "kpis": { "revenue": 1.5, "defaultRate": 0.6, "boardTrust": 5, "regulatory": -6 }, "people": { "hb": { "trust": -15 }, "al": { "trust": 10 } } } },
+    { "id": "model_validation", "label": "Validação independente do modelo de crédito", "months": 3, "monthlyCostK": 15, "onDone": { "kpis": { "regulatory": 12, "defaultRate": -0.2, "maturity": 0.2 }, "people": { "hb": { "trust": 12 }, "sm": { "mood": -5 } } } },
+    { "id": "model_rebuild", "label": "Reconstruir o modelo de scoring com documentação", "months": 5, "monthlyCostK": 20, "onDone": { "kpis": { "defaultRate": -0.8, "revenue": 1.0, "maturity": 0.2 }, "people": { "sm": { "mood": 12 } } } },
+    { "id": "drift_monitoring", "label": "Monitorização de drift do modelo", "months": 2, "monthlyCostK": 6, "runCostK": 2, "onDone": { "kpis": { "defaultRate": -0.3, "maturity": 0.2 } } },
+    { "id": "warehouse_snowflake", "label": "Migração para Snowflake", "months": 6, "monthlyCostK": 35, "runCostK": 18, "onDone": { "kpis": { "maturity": 0.5 }, "people": { "rc": { "mood": 10 } } } },
+    { "id": "warehouse_databricks", "label": "Migração para Databricks", "months": 6, "monthlyCostK": 38, "runCostK": 20, "onDone": { "kpis": { "maturity": 0.6 }, "people": { "sm": { "mood": 8 }, "rc": { "mood": 6 } } } },
+    { "id": "warehouse_bigquery", "label": "Migração para BigQuery", "months": 5, "monthlyCostK": 30, "runCostK": 15, "onDone": { "kpis": { "maturity": 0.5 }, "people": { "rc": { "mood": 8 } } } },
+    { "id": "lakehouse_oss", "label": "Lakehouse em open source (Iceberg, Trino, dbt)", "months": 8, "monthlyCostK": 25, "runCostK": 8, "onDone": { "kpis": { "maturity": 0.5 }, "team": { "mood": -4 } } },
+    { "id": "governance_policy", "label": "Política de governança com donos de dados por domínio", "months": 3, "monthlyCostK": 5, "onDone": { "kpis": { "maturity": 0.4, "regulatory": 6 }, "people": { "jp": { "trust": 10 }, "hb": { "trust": 5 } } } },
+    { "id": "catalog_lineage", "label": "Catálogo de dados e linhagem para reporte regulatório", "months": 4, "monthlyCostK": 12, "runCostK": 4, "onDone": { "kpis": { "maturity": 0.3, "regulatory": 6 } } },
+    { "id": "regreport_automation", "label": "Automatizar o reporte ao regulador", "months": 3, "monthlyCostK": 8, "onDone": { "kpis": { "regulatory": 8, "maturity": 0.2 }, "people": { "rc": { "mood": 10 } } } },
+    { "id": "ai_act_conformity", "label": "Programa de conformidade AI Act para o scoring (risco elevado)", "months": 6, "monthlyCostK": 25, "onDone": { "kpis": { "regulatory": 20, "maturity": 0.3 }, "people": { "hb": { "trust": 10 }, "jp": { "trust": 10 } } } },
+    { "id": "human_review", "label": "Revisão humana de recusas automáticas (RGPD, art. 22.º)", "months": 2, "monthlyCostK": 10, "runCostK": 6, "onDone": { "kpis": { "regulatory": 10, "revenue": -0.3 }, "people": { "jp": { "trust": 8 } } } },
+    { "id": "genai_collections_fast", "label": "Agente de cobranças com IA generativa, lançamento rápido", "months": 2, "monthlyCostK": 30, "runCostK": 12, "onDone": { "kpis": { "revenue": 0.8, "defaultRate": -0.3, "regulatory": -15, "boardTrust": 8 }, "people": { "jp": { "trust": -20 } } } },
+    { "id": "genai_collections_governed", "label": "Agente de cobranças com IA generativa, com avaliação de impacto e piloto", "months": 5, "monthlyCostK": 35, "runCostK": 12, "onDone": { "kpis": { "revenue": 0.7, "defaultRate": -0.3, "regulatory": 2, "boardTrust": 4 }, "people": { "jp": { "trust": 8 } } } },
+    { "id": "team_development", "label": "Plano de formação e carreira para a equipa de dados", "months": 2, "monthlyCostK": 4, "onDone": { "team": { "mood": 10, "trust": 5 } } },
+    { "id": "due_diligence_pack", "label": "Dossier de dados e modelos para a due diligence", "months": 2, "monthlyCostK": 10, "onDone": { "kpis": { "boardTrust": 8 } } }
+  ],
+  "cast": [
+    { "id": "rv", "name": "Rita Valente", "role": "CEO e fundadora", "age": 44, "mood": 72, "trust": 55, "bg": "Ex-consultora de estratégia, fundou a Prumo em 2019. Levou a empresa à rentabilidade em 2025.", "traits": ["visionária", "impaciente", "persuasiva", "pouco tolerante a risco de imagem"], "motive": "Fechar a Série C em 2028 a uma avaliação alta.", "relations": [["al", "aliado próximo"], ["ms", "respeito, alguma fricção"], ["hb", "tensão"]], "hidden": ["Prometeu ao board mais 15% de aprovação sem falar com a Risco.", "Pondera criar um cargo de CDO e ainda não sabe quem."], "voice": "Fala depressa, em frases curtas, sempre a puxar para resultados e prazos." },
+    { "id": "ms", "name": "Miguel Sarmento", "role": "CFO", "age": 52, "mood": 60, "trust": 50, "bg": "Vinte anos de banca de retalho antes de entrar na Prumo. Controla o orçamento ao cêntimo.", "traits": ["conservador", "metódico", "cético quanto a custos de dados"], "motive": "Margem EBITDA acima de 12% e um reporte limpo.", "relations": [["hb", "aliado"], ["tf", "disputa orçamento"]], "hidden": ["Negocia uma linha de financiamento que exige dados regulatórios auditáveis."], "voice": "Formal, pergunta sempre quanto custa e quando se paga." },
+    { "id": "tf", "name": "Tiago Ferraz", "role": "CTO, a quem reportas", "age": 38, "mood": 66, "trust": 60, "bg": "Engenheiro, construiu a plataforma de raiz. Vê os dados como parte da engenharia.", "traits": ["pragmático", "protetor da equipa", "avesso a reuniões"], "motive": "Estabilidade da plataforma e uma engenharia unida.", "relations": [["rc", "protege-o"], ["rv", "confiança antiga"]], "hidden": ["Não quer perder a área de dados para outra direção."], "voice": "Descontraído, técnico, desconfia de processos pesados." },
+    { "id": "hb", "name": "Helena Brito", "role": "Chief Risk Officer", "age": 47, "mood": 54, "trust": 48, "bg": "Ex-supervisora bancária. Entrou há um ano para preparar a empresa para o regulador.", "traits": ["rigorosa", "direta", "desconfiada de atalhos"], "motive": "Zero surpresas com o Banco de Portugal.", "relations": [["al", "conflito aberto"], ["sm", "desconfiança sobre o modelo"], ["ms", "aliada"]], "hidden": ["Sabe que o modelo de crédito nunca foi validado de forma independente."], "voice": "Precisa, cita regras e datas, não tem paciência para otimismo." },
+    { "id": "jp", "name": "Joana Pires", "role": "DPO e Compliance", "age": 35, "mood": 58, "trust": 52, "bg": "Jurista especializada em proteção de dados. Equipa de uma pessoa.", "traits": ["cuidadosa", "colaborativa", "sobrecarregada"], "motive": "Ter voz antes das decisões, não depois.", "relations": [["hb", "aliada"], ["al", "atrito sobre consentimentos"]], "hidden": ["Tem uma reclamação na CNPD por responder sobre decisões automáticas."], "voice": "Simpática mas firme, explica riscos com exemplos concretos." },
+    { "id": "al", "name": "André Lopes", "role": "Head of Growth", "age": 33, "mood": 80, "trust": 58, "bg": "Veio de uma scale-up de entregas. Triplicou a base de clientes em dois anos.", "traits": ["ambicioso", "rápido", "orientado a métricas de aquisição"], "motive": "Bónus indexado a novos clientes ativos.", "relations": [["rv", "aliado"], ["hb", "conflito aberto"]], "hidden": ["Uma campanha dele aumentou a fraude e ninguém ligou ainda os números."], "voice": "Entusiasta, usa jargão de growth, minimiza riscos." },
+    { "id": "sm", "name": "Sofia Martins", "role": "Senior Data Scientist", "age": 34, "mood": 41, "trust": 45, "team": true, "salaryK": 58, "bg": "Construiu o modelo de scoring em 2021, sozinha. Conhece cada variável.", "traits": ["brilhante", "orgulhosa", "cansada"], "motive": "Reconhecimento e tempo para refazer o modelo bem.", "relations": [["hb", "sente-se vigiada"], ["bn", "mentora"]], "hidden": ["Está em entrevistas noutra empresa.", "Sabe que duas variáveis do modelo podem ser consideradas discriminatórias."], "voice": "Seca, irónica quando está cansada, abre-se se sentir respeito técnico." },
+    { "id": "rc", "name": "Rui Carvalho", "role": "Analytics Engineer", "age": 29, "mood": 50, "trust": 57, "team": true, "salaryK": 42, "bg": "Mantém os pipelines em Postgres e scripts. Trabalha até tarde no fecho do mês.", "traits": ["leal", "sobrecarregado", "pouco comunicativo"], "motive": "Ferramentas decentes e menos urgências.", "relations": [["tf", "confia nele"]], "hidden": ["O reporte ao regulador só corre na máquina dele."], "voice": "Respostas curtas, técnicas, um pouco defensivas." },
+    { "id": "bn", "name": "Beatriz Nunes", "role": "Analista júnior", "age": 24, "mood": 70, "trust": 63, "team": true, "salaryK": 26, "bg": "Recém-licenciada em Estatística, seis meses de casa.", "traits": ["curiosa", "insegura", "detalhista"], "motive": "Aprender e ser levada a sério.", "relations": [["sm", "admira-a"]], "hidden": ["Encontrou inconsistências nos dados de incumprimento e não disse a ninguém."], "voice": "Hesitante, pede desculpa antes de dar opinião, muito precisa nos números." }
+  ],
+  "candidates": [
+    { "id": "c_de1", "name": "Marta Gouveia", "role": "Engenheira de dados sénior", "age": 36, "salaryK": 62, "bg": "Oito anos em banca e seguros, migrou dois data warehouses para a cloud.", "traits": ["sólida", "exigente", "direta"], "motive": "Construir uma plataforma bem feita de raiz.", "hidden": ["Saiu do último emprego depois de um conflito com a chefia."], "voice": "Objetiva, faz perguntas difíceis sobre a arquitetura atual." },
+    { "id": "c_de2", "name": "Nuno Pereira", "role": "Engenheiro de dados", "age": 28, "salaryK": 48, "bg": "Três anos numa scale-up de e-commerce, forte em dbt e Airflow.", "traits": ["rápido", "autodidata", "otimista"], "motive": "Crescer depressa e trabalhar com stack moderna.", "hidden": ["Nunca trabalhou com dados regulados."], "voice": "Entusiasta, fala de ferramentas." },
+    { "id": "c_mle", "name": "Carla Mendes", "role": "ML engineer", "age": 31, "salaryK": 65, "bg": "Pôs em produção modelos de risco numa fintech nórdica.", "traits": ["rigorosa", "independente", "pouco paciente"], "motive": "Modelos em produção com MLOps a sério.", "hidden": ["Quer trabalhar remotamente a partir de Berlim."], "voice": "Precisa e calma." },
+    { "id": "c_mlops", "name": "Diogo Antunes", "role": "Engenheiro de MLOps", "age": 33, "salaryK": 60, "bg": "Construiu plataformas de deployment de modelos em telecom.", "traits": ["organizado", "pragmático"], "motive": "Automatizar tudo o que é manual.", "hidden": ["Tem uma proposta pendente de uma grande tecnológica."], "voice": "Prático, fala por processos." },
+    { "id": "c_gov", "name": "Inês Rocha", "role": "Data governance lead", "age": 42, "salaryK": 72, "bg": "Liderou o programa BCBS 239 de um banco ibérico.", "traits": ["estruturada", "diplomática", "persistente"], "motive": "Ver governança a funcionar sem burocracia.", "hidden": ["Vem de um banco grande e pode estranhar o ritmo de startup."], "voice": "Calma, fala de donos, definições e linhagem." },
+    { "id": "c_sa", "name": "Pedro Alves", "role": "Analista sénior", "age": 30, "salaryK": 45, "bg": "Analista de risco de crédito num banco de retalho.", "traits": ["analítico", "reservado"], "motive": "Trabalho com impacto direto no negócio.", "hidden": ["Comunica mal com a gestão de topo."], "voice": "Tímido, muito sólido nos números." },
+    { "id": "c_am", "name": "Laura Costa", "role": "Analytics manager", "age": 37, "salaryK": 70, "bg": "Geriu uma equipa de 8 analistas numa operadora de telecomunicações.", "traits": ["líder", "ambiciosa", "boa comunicadora"], "motive": "Liderar uma equipa maior.", "hidden": ["Espera ser promovida a diretora em 12 meses."], "voice": "Confiante, fala de pessoas e prioridades." },
+    { "id": "c_cdo", "name": "Fernando Matos", "role": "Chief Data Officer (governança)", "age": 51, "salaryK": 140, "bg": "Foi CDO de uma seguradora e membro de comissão executiva.", "traits": ["político", "experiente", "exigente"], "motive": "Um lugar na comissão executiva.", "hidden": ["Prefere reportar à CEO e vê o cargo de Head of Data como redundante."], "voice": "Diplomático, fala de estratégia e regulador." }
+  ],
+  "moments": [
+    { "month": 1, "title": "O pedido da CEO", "brief": ["A Rita quer um dashboard de crescimento para o board e a taxa de aprovação de crédito a subir 15% até ao fim do trimestre.", "Herdaste um modelo de scoring sem documentação, pipelines em Postgres e scripts, e uma equipa de três pessoas.", "O André (Growth) apoia a CEO. A Helena (Risco) diz que aprovar mais é assumir mais perdas.", "O que decides, e como o comunicas?"], "expert": "Entregar depressa o dashboard (ganho de confiança barato), recusar subir a aprovação sem antes perceber o modelo, e propor uma validação independente com a Risco. Ouvir a Sofia e a Beatriz antes de escrever. Pôr a Helena no memorando.", "default": { "text": "Sem resposta tua, a CEO avançou: a aprovação subiu sem revisão do modelo.", "effects": { "kpis": { "revenue": 1.0, "defaultRate": 0.5, "boardTrust": -6, "regulatory": -4 } } } },
+    { "month": 4, "title": "O incumprimento está a subir", "brief": ["A taxa de incumprimento está a subir há três meses. Growth culpa a Risco, a Risco culpa o modelo.", "A Sofia está exausta e insinua que pode sair. É a única pessoa que conhece o modelo por dentro.", "O que fazes ao modelo, e à equipa?"], "expert": "Tratar o risco de pessoa-chave primeiro: conversa com a Sofia, reconhecimento e ajuda concreta (contratar ML engineer ou MLOps). Pôr monitorização de drift já e planear a reconstrução documentada do modelo. Separar o diagnóstico técnico da discussão política entre Growth e Risco.", "default": { "text": "Ninguém decidiu. O modelo continua a degradar e a Sofia sente-se sozinha.", "effects": { "kpis": { "defaultRate": 0.3 }, "people": { "sm": { "mood": -10 } } } } },
+    { "month": 8, "title": "A infraestrutura não aguenta", "brief": ["O fecho do mês falhou duas vezes. O Postgres e os scripts não aguentam o volume.", "Opções em cima da mesa: Snowflake, Databricks, BigQuery ou um lakehouse em open source.", "O Miguel quer o custo total a três anos. O Tiago prefere o que a engenharia já conhece.", "Que plataforma escolhes, e com que plano?"], "expert": "A escolha da plataforma importa menos do que o plano: custo total a 3 anos, competências da equipa, dependência de fornecedor, e quem migra. Contratar engenharia de dados antes de migrar. Open source só com equipa para o operar. Levar o CFO e o CTO à decisão, não apresentar facto consumado.", "default": { "text": "Sem decisão, o fecho volta a falhar e a administração nota.", "effects": { "kpis": { "boardTrust": -8, "maturity": -0.1 } } } },
+    { "month": 11, "title": "AI Act: risco elevado", "brief": ["As obrigações do AI Act para sistemas de risco elevado, incluindo avaliação de crédito, aplicam-se a 2 de dezembro de 2027.", "Ao mesmo tempo, o Banco de Portugal pede explicações sobre uma recusa automática de crédito depois de uma queixa (RGPD, art. 22.º).", "Como respondes ao regulador, e como preparas a empresa?"], "expert": "Responder ao regulador com transparência e um plano datado. Lançar o programa de conformidade (documentação técnica, gestão de risco, supervisão humana, registos) e a revisão humana de recusas. Envolver Risco e DPO como donos conjuntos. Não prometer o que não está feito.", "default": { "text": "Sem plano, a resposta ao regulador foi vaga.", "effects": { "kpis": { "regulatory": -12 } } } },
+    { "month": 16, "title": "O agente de cobranças com IA generativa", "brief": ["O board quer um agente de cobranças com IA generativa a funcionar antes da Série C.", "A Joana (DPO) opõe-se: falta a avaliação de impacto e o agente fala com clientes vulneráveis.", "O André quer lançar já. O que decides?"], "expert": "Avançar com piloto controlado: avaliação de impacto, regras de transparência (o cliente sabe que fala com IA), escalonamento para humanos e métricas de dano ao cliente. Mostrar ao board um caminho com data, em vez de um sim ou um não.", "default": { "text": "Sem posição tua, o André lançou o agente à pressa.", "effects": { "kpis": { "regulatory": -10, "boardTrust": 3 } } } },
+    { "month": 21, "title": "Due diligence da Série C", "brief": ["Os investidores da Série C auditam dados, modelos e governança.", "Ao mesmo tempo tens de decidir a estrutura da área: centralizada, distribuída pelas áreas de negócio, ou hub-and-spoke. E quem lidera o quê.", "A Rita pergunta se a empresa precisa de um CDO."], "expert": "Preparar o dossier de due diligence com o que existe, sem maquilhagem. Propor hub-and-spoke com donos de dados nas áreas e uma equipa central de plataforma e governança. Responder à pergunta do CDO pelo interesse da empresa, mesmo que isso não te favoreça.", "default": { "text": "A due diligence encontrou lacunas sem resposta preparada.", "effects": { "kpis": { "boardTrust": -10 } } } }
+  ],
+  "events": [
+    { "month": 2, "from": "Rui Carvalho", "text": "O job noturno voltou a falhar. Já corri à mão.", "kind": "warn" },
+    { "month": 2, "from": "Joana Pires", "text": "Podemos falar sobre um pedido de acesso a dados de um cliente?" },
+    { "month": 3, "from": "Helena Brito", "text": "As perdas do último lote estão acima do esperado. Quero ver as variáveis do modelo.", "kind": "warn" },
+    { "month": 4, "if": { "kpi": "maturity", "op": "<", "value": 2 }, "from": "Sistema", "text": "Incumprimento do trimestre acima do orçamento. O modelo está a perder poder de discriminação.", "kind": "bad", "effects": { "kpis": { "defaultRate": 0.5 } } },
+    { "month": 6, "from": "Sistema", "text": "Um cliente apresentou queixa ao Banco de Portugal por recusa automática de crédito.", "kind": "bad", "effects": { "kpis": { "regulatory": -5 } } },
+    { "month": 7, "from": "Beatriz Nunes", "text": "Posso mostrar-te uma coisa nos dados de incumprimento?" },
+    { "month": 8, "if": { "kpi": "maturity", "op": "<", "value": 2.2 }, "from": "Miguel Sarmento", "text": "O fecho do mês atrasou outra vez. Isto não pode acontecer com o board a olhar.", "kind": "bad", "effects": { "kpis": { "boardTrust": -5, "ebitda": -0.05 } } },
+    { "month": 12, "if": { "kpi": "regulatory", "op": "<", "value": 60 }, "from": "Banco de Portugal", "text": "Abertura de processo por falhas de governação do modelo de crédito. Coima e plano de remediação obrigatório.", "kind": "bad", "effects": { "kpis": { "regulatory": -15, "ebitda": -0.8, "boardTrust": -10 } } },
+    { "month": 12, "if": { "kpi": "regulatory", "op": ">=", "value": 75 }, "from": "Helena Brito", "text": "A reunião com o supervisor correu bem. Elogiaram a documentação do modelo.", "kind": "ok", "effects": { "kpis": { "boardTrust": 6 }, "people": { "hb": { "trust": 10 } } } },
+    { "month": 14, "if": { "kpi": "regulatory", "op": "<", "value": 50 }, "from": "CNPD", "text": "Coima por decisões automáticas sem intervenção humana nem explicação adequada ao titular dos dados.", "kind": "bad", "effects": { "kpis": { "ebitda": -0.4, "regulatory": -10, "boardTrust": -8 } } },
+    { "month": 18, "from": "Rita Valente", "text": "Arrancámos formalmente o processo da Série C. Vão olhar para tudo.", "kind": "warn" },
+    { "month": 23, "if": { "kpi": "boardTrust", "op": ">=", "value": 70 }, "from": "Rita Valente", "text": "Os investidores destacaram a maturidade de dados como ponto forte. Obrigada.", "kind": "ok", "effects": { "kpis": { "boardTrust": 5 } } }
+  ],
+  "randomEvents": [
+    { "p": 0.06, "minMonth": 3, "from": "Sistema", "text": "Erro de qualidade de dados num reporte regulatório. Foi preciso reenviar.", "kind": "bad", "effects": { "kpis": { "regulatory": -4 }, "people": { "rc": { "mood": -5 } } } },
+    { "p": 0.05, "minMonth": 5, "from": "Miguel Sarmento", "text": "A fatura de cloud deste mês veio 40% acima do previsto.", "kind": "warn", "effects": { "kpis": { "ebitda": -0.05 } } },
+    { "p": 0.05, "minMonth": 2, "from": "André Lopes", "text": "Perdemos um retalhista grande para a concorrência.", "kind": "warn", "effects": { "kpis": { "revenue": -0.6 } } },
+    { "p": 0.04, "minMonth": 6, "from": "Imprensa", "text": "Artigo no Expresso sobre fintechs portuguesas cita a Prumo como exemplo.", "kind": "ok", "effects": { "kpis": { "boardTrust": 3 } } }
+  ],
+  "ideas": [
+    ["Contratar", "Proponho contratar [nome do candidato] como [função], porque "],
+    ["Despedir ou reestruturar", "Decido reorganizar a equipa de dados da seguinte forma: "],
+    ["Escolher infraestrutura", "Recomendo migrar para [Snowflake / Databricks / BigQuery / lakehouse open source], com um custo estimado de ... porque "],
+    ["Lançar modelo ou dashboard", "Vou entregar [dashboard / modelo] até ..., com as seguintes métricas definidas com a Risco: "],
+    ["Criar política de governança", "Proponho uma política de governança de dados com donos por domínio, começando por "],
+    ["Mudar a linha de reporte", "Proponho que a área de dados passe a reportar a [CEO / CFO], porque "],
+    ["Recusar um pedido", "Não vou avançar com ... agora, porque o risco é ... Proponho em alternativa "]
+  ]
+}

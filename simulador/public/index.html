@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="pt-PT">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Simulador de liderança em dados</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-play" viewBox="0 0 24 24"><path d="M7 5l12 7-12 7z" fill="currentColor"/></symbol>
+  <symbol id="i-pause" viewBox="0 0 24 24"><path d="M8 5v14M16 5v14"/></symbol>
+  <symbol id="i-send" viewBox="0 0 24 24"><path d="M4 12l16-8-6 16-2-7z"/></symbol>
+  <symbol id="i-lock" viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="9" rx="1"/><path d="M8 11V8a4 4 0 018 0v3"/></symbol>
+  <symbol id="i-key" viewBox="0 0 24 24"><circle cx="8" cy="15" r="4"/><path d="M11 12l9-9M17 6l3 3"/></symbol>
+  <symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></symbol>
+  <symbol id="i-chat" viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 4z"/></symbol>
+</svg>
+
+<header class="top">
+  <div class="brand"><b id="company"></b><span id="scenarioTitle"></span></div>
+  <div class="clock">
+    <div class="date num" aria-live="polite"><span id="dateLabel"></span><small id="monthLabel"></small></div>
+    <button class="btn-play" id="playBtn"></button>
+    <div class="speed" role="group" data-ta="speed">
+      <button aria-pressed="true" data-s="1">1x</button><button aria-pressed="false" data-s="2">2x</button><button aria-pressed="false" data-s="4">4x</button>
+    </div>
+  </div>
+  <div class="career"><b id="title"></b><span class="num" id="salary"></span></div>
+</header>
+
+<div class="frieze">
+  <div class="tiles" id="tiles"></div>
+  <div class="frieze-legend" aria-live="polite">
+    <span data-t="nextMoment"></span>
+    <b id="nextLabel"></b>
+    <span class="countdown num" id="countdown"></span>
+  </div>
+</div>
+
+<dl class="kpis" id="kpis"></dl>
+
+<main>
+  <section class="panel" aria-labelledby="h-people">
+    <h2 id="h-people"><span data-t="people"></span> <small data-t="peopleHint"></small></h2>
+    <div class="scroll" id="people"></div>
+  </section>
+  <section class="panel" aria-labelledby="h-feed">
+    <h2 id="h-feed"><span data-t="events"></span> <small id="feedState"></small></h2>
+    <div class="scroll"><ol class="feed" id="feed" aria-live="polite"></ol></div>
+  </section>
+  <section class="panel">
+    <div class="tabs" role="tablist">
+      <button role="tab" aria-selected="true" aria-controls="tab-chat" id="t-chat" data-t="chat"></button>
+      <button role="tab" aria-selected="false" aria-controls="tab-memo" id="t-memo" data-t="memo"></button>
+    </div>
+    <div class="tabpanel" id="tab-chat" role="tabpanel" aria-labelledby="t-chat">
+      <div class="chat-head"><div class="av" id="chatAv"></div><div><b id="chatName"></b><div class="p-role" id="chatRole"></div></div></div>
+      <div class="chat-log" id="chatLog" aria-live="polite"></div>
+      <form class="composer" id="chatForm">
+        <input id="chatInput" data-tp="chatPlaceholder" data-ta="chatPlaceholder" autocomplete="off" maxlength="1000">
+        <button class="btn" data-ta="send"><svg class="i"><use href="#i-send"/></svg></button>
+      </form>
+    </div>
+    <div class="tabpanel" id="tab-memo" role="tabpanel" aria-labelledby="t-memo" hidden>
+      <form class="memo" id="memoForm">
+        <div><label data-t="to"></label><div class="to" id="toList"></div></div>
+        <div><label for="memoText" data-t="memoLabel"></label><textarea id="memoText" data-tp="memoPlaceholder" maxlength="4000"></textarea></div>
+        <div><label data-t="ideas"></label><div class="ideas" id="ideas"></div></div>
+        <p class="hint" data-t="memoHint"></p>
+        <button class="btn ochre" id="sendMemo" data-t="sendMemo"></button>
+        <div id="memoResult" aria-live="polite"></div>
+      </form>
+    </div>
+  </section>
+</main>
+<footer class="note" data-t="footer"></footer>
+
+<div class="scrim" id="scrim"></div>
+<aside class="drawer" id="drawer" aria-hidden="true"></aside>
+
+<dialog id="moment" aria-labelledby="mTitle">
+  <div class="m-head"><div class="tile moment"></div><div><h2 id="mTitle"></h2><p id="mWhen"></p></div></div>
+  <div class="m-body" id="mBody"></div>
+  <div class="m-foot">
+    <span class="countdown live num" id="mCount"></span>
+    <button class="btn ghost" id="mTalk"><svg class="i"><use href="#i-chat"/></svg><span data-t="talkFirst"></span></button>
+    <button class="btn ochre" id="mWrite" data-t="writeMemo"></button>
+  </div>
+</dialog>
+
+<dialog id="start" class="start" aria-labelledby="sTitle">
+  <form id="startForm" method="dialog">
+    <h2 id="sTitle" data-t="startTitle"></h2>
+    <p data-t="startIntro"></p>
+    <div class="field"><label for="sTeam" data-t="team"></label><input id="sTeam" maxlength="40" autocomplete="off"></div>
+    <div class="field"><label for="sScenario" data-t="scenario"></label><select id="sScenario"></select><p class="hint" id="sIntro"></p></div>
+    <div class="field"><fieldset><legend data-t="mode"></legend>
+      <label><input type="radio" name="mode" value="class" checked><span data-t="classMode"></span></label>
+      <label><input type="radio" name="mode" value="solo"><span data-t="solo"></span></label>
+    </fieldset></div>
+    <div class="row">
+      <div class="field"><label for="sRoom" data-t="room"></label><input id="sRoom" maxlength="12" autocomplete="off"></div>
+      <div class="field"><label for="sKey" data-t="gameKey"></label><input id="sKey" type="password" maxlength="60" autocomplete="off"></div>
+    </div>
+    <p class="err" id="sErr" role="alert"></p>
+    <div class="row"><button class="btn ochre" id="sGo" data-t="start"></button><button type="button" class="btn ghost" id="sResume" data-t="resumeGame" hidden></button></div>
+  </form>
+</dialog>
+
+<dialog id="end" class="debrief" aria-labelledby="eTitle">
+  <div class="m-head"><div class="tile moment"></div><div><h2 id="eTitle"></h2><p id="eSub"></p></div></div>
+  <div class="m-body" id="eBody"></div>
+  <div class="m-foot"><button class="btn ghost" id="ePrint" data-t="print"></button><button class="btn" id="eNew" data-t="newGame"></button></div>
+</dialog>
+
+<div class="toast" id="toast" role="status"></div>
+<script type="module" src="app.js"></script>
+</body>
+</html>
