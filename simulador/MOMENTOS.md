@@ -8,7 +8,7 @@ Estado em 17 de dezembro de 2026. O texto dos momentos vive nos ficheiros `publi
 - **RGPD art. 22.º vai à CNPD, não ao Banco de Portugal.** No momento 11, o Banco de Portugal pede explicações sobre a recusa e o cliente queixa-se à CNPD. A visão de especialista cita SCHUFA (C-634/21) e Dun & Bradstreet Austria (C-203/22).
 - **AI Act: papel da Prumo.** O momento 11 passa a dizer que a Prumo é fornecedora e responsável pela implantação do próprio modelo, com as obrigações de cada papel, incluindo a avaliação de impacto nos direitos fundamentais (art. 27.º). A data de 2 de dezembro de 2027 mantém-se: o Omnibus Digital foi adotado.
 - **DORA no momento 8.** Escolher um fornecedor cloud é uma decisão de risco de terceiros TIC: registo de informação, cláusulas contratuais, estratégia de saída. Acrescentei a linha no briefing (Helena) e na visão de especialista.
-- **Licença da Prumo.** Defini a Prumo como instituição de pagamento autorizada pelo Banco de Portugal. Isto torna o DORA aplicável e é a forma comum de um BNPL conceder crédito de curto prazo (PSD2, art. 18.º, n.º 4). Confirma se queres outra.
+- **Licença da Prumo.** Defini a Prumo como instituição de pagamento autorizada pelo Banco de Portugal. Isto torna o DORA aplicável e é a forma comum de um BNPL conceder crédito de curto prazo (PSD2, art. 18.º, n.º 4). Confirmado.
 - **Classificação AI Act no caso de negócio.** A visão de especialista deixou de dizer apenas "classificar o risco": a fraude está excluída do anexo III, ponto 5(b), um assistente generativo tem obrigações de transparência, e a priorização de cobranças é zona cinzenta perto da avaliação de solvabilidade, por isso a análise fica documentada (art. 6.º, n.os 3 e 4).
 - **Momento 16 (agente generativo).** Visão de especialista com o aviso de IA (art. 50.º), avaliação de impacto do RGPD (art. 35.º), regras para clientes vulneráveis e métricas de dano ao cliente.
 - **Pormenores.** Taxa de aprovação com números concretos (61% para 70%) em vez de "15%"; "processo de contraordenação" no evento do Banco de Portugal; o evento de imprensa deixou de citar um jornal real.
@@ -16,7 +16,6 @@ Estado em 17 de dezembro de 2026. O texto dos momentos vive nos ficheiros `publi
 ## Decisões que são tuas
 
 - **As visões de especialista são a tua voz no debrief.** Reescreve-as como dirias numa aula. Estão abaixo, momento a momento.
-- **Licença da Prumo** (instituição de pagamento). Se preferires instituição financeira de crédito, o DORA continua a aplicar-se, mas convém confirmar.
 - **Priorização de cobranças no AI Act.** Tratei-a como zona cinzenta. Se na tua aula a queres como risco elevado (ou o contrário), muda a visão de especialista dos momentos 1 e 8 do caso de negócio.
 - **PERSI.** Não o pus no conteúdo porque não confirmei se o Decreto-Lei 227/2012 se aplica a instituições de pagamento. Se se aplicar, é um bom ponto para o momento 16 do Prumo e para os eventos de cobranças do caso de negócio.
 - **Momentos com duas decisões.** O 4 (modelo e equipa) e o 21 (due diligence, estrutura e CDO) pedem várias decisões em 4 minutos. O 21 é o mais pesado; podemos tirar a pergunta da estrutura ou dar 6 minutos a esse momento.
