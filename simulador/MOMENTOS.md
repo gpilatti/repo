@@ -11,6 +11,7 @@ Estado em 17 de dezembro de 2026. O texto dos momentos vive nos ficheiros `publi
 - **Licença da Prumo.** Defini a Prumo como instituição de pagamento autorizada pelo Banco de Portugal. Isto torna o DORA aplicável e é a forma comum de um BNPL conceder crédito de curto prazo (PSD2, art. 18.º, n.º 4). Confirmado.
 - **Classificação AI Act no caso de negócio.** A visão de especialista deixou de dizer apenas "classificar o risco": a fraude está excluída do anexo III, ponto 5(b), um assistente generativo tem obrigações de transparência, e a priorização de cobranças é zona cinzenta perto da avaliação de solvabilidade, por isso a análise fica documentada (art. 6.º, n.os 3 e 4).
 - **Momento 16 (agente generativo).** Visão de especialista com o aviso de IA (art. 50.º), avaliação de impacto do RGPD (art. 35.º), regras para clientes vulneráveis e métricas de dano ao cliente.
+- **Momento 21 mais leve.** Saiu a decisão de estrutura (centralizada, distribuída ou hub-and-spoke). Ficam o dossier de due diligence e a pergunta do CDO, agora ligadas: os investidores perguntam quem responde pela governança de dados.
 - **Pormenores.** Taxa de aprovação com números concretos (61% para 70%) em vez de "15%"; "processo de contraordenação" no evento do Banco de Portugal; o evento de imprensa deixou de citar um jornal real.
 
 ## Decisões que são tuas
@@ -18,7 +19,7 @@ Estado em 17 de dezembro de 2026. O texto dos momentos vive nos ficheiros `publi
 - **As visões de especialista são a tua voz no debrief.** Reescreve-as como dirias numa aula. Estão abaixo, momento a momento.
 - **Priorização de cobranças no AI Act.** Tratei-a como zona cinzenta. Se na tua aula a queres como risco elevado (ou o contrário), muda a visão de especialista dos momentos 1 e 8 do caso de negócio.
 - **PERSI.** Não o pus no conteúdo porque não confirmei se o Decreto-Lei 227/2012 se aplica a instituições de pagamento. Se se aplicar, é um bom ponto para o momento 16 do Prumo e para os eventos de cobranças do caso de negócio.
-- **Momentos com duas decisões.** O 4 (modelo e equipa) e o 21 (due diligence, estrutura e CDO) pedem várias decisões em 4 minutos. O 21 é o mais pesado; podemos tirar a pergunta da estrutura ou dar 6 minutos a esse momento.
+- **Momento 4** (modelo e equipa) continua a pedir duas decisões em 4 minutos. As duas estão ligadas (a Sofia é o modelo), por isso deixei-o assim.
 - **Números.** Os efeitos da falta de decisão (por exemplo, -12 na situação regulatória no momento 11) são calibração minha, não dados reais.
 - **Se Portugal transpuser a CCD2 antes da aula**, o momento 1 e o treino têm de ser atualizados.
 
@@ -112,13 +113,13 @@ _Acabaste de entrar como Head of Data & Analytics. Herdaste uma equipa de três 
 
 ### Mês 21: Due diligence da Série C
 
-> Os investidores da Série C auditam dados, modelos e governança.
+> Os investidores da Série C auditam dados, modelos e governança. Querem o dossier em duas semanas.
 >
-> Ao mesmo tempo tens de decidir a estrutura da área: centralizada, distribuída pelas áreas de negócio, ou hub-and-spoke. E quem lidera o quê.
+> Uma das perguntas: quem responde pela governança de dados ao nível da comissão executiva?
 >
-> A Rita pergunta se a empresa precisa de um CDO.
+> A Rita pergunta-te, a sós, se a empresa precisa de um CDO. Que dossier entregas, e o que respondes à Rita?
 
-**Visão de especialista.** Preparar o dossier de due diligence com o que existe, sem maquilhagem. Propor hub-and-spoke com donos de dados nas áreas e uma equipa central de plataforma e governança. Responder à pergunta do CDO pelo interesse da empresa, mesmo que isso não te favoreça.
+**Visão de especialista.** Entregar o dossier com o que existe, sem maquilhagem: lacunas assumidas, com plano e data, valem mais do que uma lista perfeita que a auditoria desmonta. Sobre o CDO, responder pelo interesse da empresa: com crédito automatizado, AI Act e DORA, faz sentido um dono da governança de dados com peso na comissão executiva, separado de quem constrói plataformas e modelos. Pode ser outra pessoa; quem o diz ganha credibilidade com a CEO e com os investidores.
 
 **Se a equipa não decidir.** A due diligence encontrou lacunas sem resposta preparada.
 
