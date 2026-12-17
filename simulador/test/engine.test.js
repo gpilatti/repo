@@ -6,6 +6,7 @@ import { loadScenario, newGame, tick, momentNow, applyDecision, applyChat, apply
 const read = (f) => JSON.parse(readFileSync(new URL(`../public/scenarios/${f}`, import.meta.url)));
 const prumo = read("prumo.json");
 const ai = loadScenario(read("ai-business-case.json"), prumo);
+const zero = loadScenario(read("semana-zero.json"), prumo);
 
 function playThrough(sc, seed, decide = () => null) {
   const st = newGame(sc, seed);
@@ -21,7 +22,7 @@ function playThrough(sc, seed, decide = () => null) {
 }
 
 test("scenarios reference only things that exist", () => {
-  for (const sc of [prumo, ai]) {
+  for (const sc of [prumo, ai, zero]) {
     const kpis = new Set(sc.kpis.map((k) => k.id));
     const ppl = new Set(sc.cast.map((p) => p.id));
     const fx = [...sc.initiatives.flatMap((i) => [i.onDone, i.onStart]), ...sc.events.map((e) => e.effects), ...sc.moments.map((m) => m.default?.effects)].filter(Boolean);
@@ -118,4 +119,12 @@ test("AI slice: value only appears with production and adoption", () => {
   assert.ok(score(ai, good).total > score(ai, passive).total + 15, `${score(ai, good).total} vs ${score(ai, passive).total}`);
   assert.match(brief(ai, good), /Valor realizado/);
   assert.doesNotMatch(brief(ai, good), /Em produção/);
+});
+
+test("week zero is a short practice that ends without firing anyone", () => {
+  const st = playThrough(zero, 1);
+  assert.equal(st.month, 3);
+  assert.equal(st.fired, null);
+  assert.ok(zero.practice && zero.tour.length > 0);
+  assert.deepEqual(zero.moments.map((m) => m.month), [1]);
 });

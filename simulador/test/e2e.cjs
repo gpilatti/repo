@@ -76,6 +76,25 @@ const ok = (c, m) => { if (!c) { console.error("FALHOU:", m); process.exitCode =
   await board.screenshot({ path: ".impeccable/review/board.png" });
   await board.goto(url + "placar.html"); await board.click("#pNew");
   ok(/^[A-Z2-9]{5}$/.test(await board.inputValue("#pRoom")), "placar gera código de sala");
+  // semana zero: visita guiada, um momento, fim sem debrief e sem placar
+  const z = await b.newPage({ viewport: { width: 1440, height: 900 } });
+  z.on("pageerror", (e) => errs.push(e.message));
+  await z.route("**/api/room*", roomRoute);
+  await z.route("**/api/claude", (r) => { calls.push("treino"); r.fulfill({ json: {} }); });
+  await z.clock.install();
+  await z.goto(url + "?sala=abc");
+  await z.fill("#sTeam", "Treino Azul"); await z.click("#sPractice");
+  ok(await z.isVisible("#coach") && (await z.getAttribute("#playBtn", "class")).includes("coach-on"), "treino abre a visita guiada");
+  await z.screenshot({ path: ".impeccable/review/tour.png" });
+  for (let i = 0; i < 6; i++) await z.click("#coachNext");
+  ok(!(await z.isVisible("#coach")) && await z.isVisible("#moment"), "visita termina e abre o momento de treino");
+  await z.clock.runFor(181000);
+  for (let i = 0; i < 10 && !(await z.isVisible("#end")); i++) { if ((await z.textContent("#playBtn")).includes("Jogar")) await z.click("#playBtn"); await z.clock.runFor(7000); }
+  ok(await z.isVisible("#end") && (await z.textContent("#eTitle")) === "Treino concluído", "treino acaba com ecrã próprio");
+  ok(![...store.keys()].some((k) => k.includes("treino")) && !calls.includes("treino") && !(await z.evaluate(() => localStorage.getItem("simulador-jogo"))), "treino não publica, não gasta debrief nem guarda");
+  await z.click("#eNew");
+  await z.waitForURL(/equipa=Treino/); await z.waitForSelector("#start[open]");
+  ok((await z.inputValue("#sTeam")) === "Treino Azul" && (await z.inputValue("#sRoom")) === "ABC", "volta ao início com equipa e sala");
   ok(errs.length === 0, "sem erros na página " + errs.join(" | "));
   await b.close(); server.close();
 })();

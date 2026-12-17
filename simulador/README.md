@@ -36,8 +36,9 @@ ANTHROPIC_API_KEY=... GAME_KEY=... npx wrangler pages dev public
 ## Em aula
 
 1. Abrir `/placar.html`, gerar um código e projetar a página.
-2. Os alunos abrem o endereço que aparece no placar, escolhem o modo aula e escrevem o código da turma.
-3. Cada equipa publica a pontuação ao fim de cada mês de jogo; o placar atualiza a cada 15 segundos (um mês de jogo).
+2. Os alunos abrem o endereço que aparece no placar, escrevem o nome da equipa e o código da turma e carregam em "Fazer o treino primeiro". A semana zero (`public/scenarios/semana-zero.json`) tem uma visita guiada, três meses de jogo e um momento de decisão. Não conta, não vai para o placar e não pede debrief ao Claude.
+3. No fim do treino, "Começar o jogo a sério" volta ao início com a equipa e a sala preenchidas. Escolhem o cenário e o modo aula.
+4. Cada equipa publica a pontuação ao fim de cada mês de jogo; o placar atualiza a cada 15 segundos (um mês de jogo).
 
 Limites do plano gratuito do KV: 1000 escritas e 1000 listagens por dia. Uma turma de 10 equipas faz cerca de 250 escritas por jogo, e o placar aberto durante uma hora faz cerca de 240 listagens. Dá para duas ou três aulas por dia; acima disso, o plano Workers Paid (5 USD por mês).
 

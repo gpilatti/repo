@@ -104,7 +104,7 @@
       <div class="field"><label for="sKey" data-t="gameKey"></label><input id="sKey" type="password" maxlength="60" autocomplete="off"></div>
     </div>
     <p class="err" id="sErr" role="alert"></p>
-    <div class="row"><button class="btn ochre" id="sGo" data-t="start"></button><button type="button" class="btn ghost" id="sResume" data-t="resumeGame" hidden></button></div>
+    <div class="row"><button class="btn ochre" id="sGo" data-t="start"></button><button type="button" class="btn ghost" id="sPractice" data-t="practice"></button><button type="button" class="btn ghost" id="sResume" data-t="resumeGame" hidden></button></div>
   </form>
 </dialog>
 
@@ -114,6 +114,11 @@
   <div class="m-foot"><button class="btn ghost" id="ePrint" data-t="print"></button><button class="btn" id="eNew" data-t="newGame"></button></div>
 </dialog>
 
+<div class="coach" id="coach" role="dialog" aria-labelledby="coachText" hidden>
+  <small class="num" id="coachStep"></small>
+  <p id="coachText"></p>
+  <div class="row"><button class="btn ochre" id="coachNext"></button><button class="btn ghost" id="coachSkip" data-t="tourSkip"></button></div>
+</div>
 <div class="toast" id="toast" role="status"></div>
 <script type="module" src="app.js"></script>
 </body>

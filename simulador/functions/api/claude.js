@@ -3,10 +3,11 @@
 import Anthropic from "@anthropic-ai/sdk";
 import prumo from "../../public/scenarios/prumo.json" with { type: "json" };
 import aiCase from "../../public/scenarios/ai-business-case.json" with { type: "json" };
+import practice from "../../public/scenarios/semana-zero.json" with { type: "json" };
 import { loadScenario, person } from "../../public/engine.js";
 import { scenarioContext, chatRequest, memoRequest, debriefRequest } from "./prompts.js";
 
-const SCENARIOS = { prumo, "ai-business-case": loadScenario(aiCase, prumo) };
+const SCENARIOS = { prumo, "ai-business-case": loadScenario(aiCase, prumo), "semana-zero": loadScenario(practice, prumo) };
 const MODEL = "claude-opus-5-5";
 const json = (body, status = 200) => new Response(JSON.stringify(body), { status, headers: { "content-type": "application/json" } });
 

@@ -1,0 +1,41 @@
+{
+  "id": "semana-zero",
+  "extends": "prumo",
+  "practice": true,
+  "title": "Semana zero: treino, não conta",
+  "intro": "Treino de três meses antes de assumires o cargo. Serve para aprender os comandos: ler os indicadores, conversar com as pessoas e decidir por memorando. A pontuação não conta nem vai para o placar.",
+  "startYear": 2026,
+  "startMonth": 10,
+  "months": 3,
+  "secondsPerMonth": 6,
+  "decisionSeconds": 180,
+  "tour": [
+    { "target": "#playBtn", "text": "O tempo corre quando carregas em Jogar. O jogo pára sozinho em cada momento de decisão." },
+    { "target": "#tiles", "text": "Cada azulejo é um mês. Os azulejos com losango ocre são momentos de decisão." },
+    { "target": "#kpis", "text": "Os indicadores mudam todos os meses, com o que decides e com o que deixas por decidir." },
+    { "target": "#people", "text": "Clica numa pessoa para ver o perfil: o que a move, com quem se dá mal. Há factos que só descobres a conversar." },
+    { "target": "#t-chat", "text": "Antes de decidir, pergunta. A avaliação regista quem ouviste." },
+    { "target": "#t-memo", "text": "Decides por memorando, em texto livre. Diz o que fazes, com que recursos, porquê e a quem envias. Conta o que decides e como o comunicas." }
+  ],
+  "moments": [
+    {
+      "month": 1,
+      "title": "Treino: o relatório do André",
+      "brief": [
+        "O André (Growth) quer um relatório semanal de aprovações de crédito, a começar na sexta.",
+        "A Sofia avisa que os dados de setembro têm registos duplicados.",
+        "Experimenta: fala com a Sofia ou com o André e depois escreve um memorando curto a decidir o que entregas, quando, e a quem avisas."
+      ],
+      "expert": "Ouvir a Sofia primeiro: corrigir duplicados é rápido e evita um número errado na mesa da CEO. Entregar na sexta com uma nota sobre a qualidade dos dados, ou na semana seguinte com os dados limpos, e dizer ao André porquê. Pôr o André e a Sofia no memorando.",
+      "default": {
+        "text": "Sem decisão tua, o André enviou à CEO um relatório com números duplicados.",
+        "effects": { "kpis": { "boardTrust": -3 } }
+      }
+    }
+  ],
+  "events": [
+    { "month": 2, "from": "Joana Pires", "text": "Lembrete: a nova diretiva de crédito aos consumidores (CCD2) aplica-se a partir de 20 de novembro. Vai haver perguntas sobre os modelos de decisão." },
+    { "month": 3, "from": "Rita Valente", "text": "Em janeiro assumes o cargo a sério. Conto contigo." }
+  ],
+  "randomEvents": []
+}

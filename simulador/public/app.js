@@ -4,6 +4,7 @@ import { loadScenario, newGame, tick, momentNow, applyDecision, applyDefault, ap
 const $ = (s) => document.querySelector(s);
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
 const SCENARIOS = ["prumo", "ai-business-case"];
+const PRACTICE = "semana-zero"; // treino: fora da lista, não guarda nem vai para o placar
 const SAVE = "simulador-jogo";
 
 let sc, st, cfg, current, timer = null, running = false, speed = 1, acc = 0;
@@ -20,21 +21,25 @@ async function fetchScenario(id) {
   return sc.extends ? loadScenario(sc, await (await fetch(`scenarios/${sc.extends}.json`)).json()) : sc;
 }
 const catalog = {};
-for (const id of SCENARIOS) catalog[id] = await fetchScenario(id);
+for (const id of [...SCENARIOS, PRACTICE]) catalog[id] = await fetchScenario(id);
 $("#sScenario").innerHTML = SCENARIOS.map((id) => `<option value="${id}">${esc(catalog[id].title)}</option>`).join("");
 const showIntro = () => ($("#sIntro").textContent = catalog[$("#sScenario").value].intro);
 $("#sScenario").onchange = showIntro; showIntro();
-$("#sRoom").value = new URLSearchParams(location.search).get("sala") || "";
+const params = new URLSearchParams(location.search);
+$("#sRoom").value = params.get("sala") || "";
+$("#sTeam").value = params.get("equipa") || "";
 const saved = JSON.parse(localStorage.getItem(SAVE) || "null");
 if (saved && !saved.st.over) $("#sResume").hidden = false;
 $("#start").showModal();
 $("#start").addEventListener("cancel", (e) => e.preventDefault());
 
+let practice = false;
+$("#sPractice").onclick = () => { practice = true; $("#startForm").requestSubmit(); };
 $("#startForm").onsubmit = (e) => {
   const team = $("#sTeam").value.trim();
-  if (!team) { e.preventDefault(); $("#sErr").textContent = T.needTeam; return; }
-  cfg = { team, scenario: $("#sScenario").value, mode: document.querySelector("[name=mode]:checked").value, room: $("#sRoom").value.toUpperCase().replace(/[^A-Z0-9-]/g, ""), key: $("#sKey").value };
-  if (cfg.mode === "class" && cfg.room.length < 3) { e.preventDefault(); $("#sErr").textContent = T.needRoom; return; }
+  if (!team) { e.preventDefault(); practice = false; $("#sErr").textContent = T.needTeam; return; }
+  cfg = { team, scenario: practice ? PRACTICE : $("#sScenario").value, mode: document.querySelector("[name=mode]:checked").value, room: $("#sRoom").value.toUpperCase().replace(/[^A-Z0-9-]/g, ""), key: $("#sKey").value };
+  if (cfg.mode === "class" && cfg.room.length < 3 && !practice) { e.preventDefault(); $("#sErr").textContent = T.needRoom; return; }
   sc = catalog[cfg.scenario];
   st = newGame(sc, seedFrom(cfg.room || team)); // mesma sala, mesmos acontecimentos
   begin();
@@ -58,13 +63,29 @@ function begin(resumed = false) {
   setRunning(false);
   selectPerson(current);
   const m = momentNow(sc, st);
-  if (m && !st.decisions.some((d) => d.moment === m.month)) setTimeout(() => openMoment(m), 600);
+  const openFirst = () => m && !st.decisions.some((d) => d.moment === m.month) && openMoment(m);
+  if (sc.tour && !resumed) tour(0, openFirst); else setTimeout(openFirst, 600);
   publish();
+}
+
+// Visita guiada do treino: destaca uma zona de cada vez; no fim abre o primeiro momento.
+function tour(i, done) {
+  document.querySelector(".coach-on")?.classList.remove("coach-on");
+  const step = sc.tour[i];
+  if (!step) { $("#coach").hidden = true; return done(); }
+  $(step.target).classList.add("coach-on");
+  $("#coachStep").textContent = T.tourStep(i + 1, sc.tour.length);
+  $("#coachText").textContent = step.text;
+  $("#coachNext").textContent = i + 1 < sc.tour.length ? T.tourNext : T.tourDone;
+  $("#coachNext").onclick = () => tour(i + 1, done);
+  $("#coachSkip").onclick = () => tour(sc.tour.length, done);
+  $("#coach").hidden = false;
+  $("#coachNext").focus();
 }
 
 // Em modo aula, envia a pontuação para o placar da sala. Falhas não interrompem o jogo.
 function publish() {
-  if (cfg.mode !== "class" || !cfg.room) return;
+  if (cfg.mode !== "class" || !cfg.room || sc.practice) return;
   const s = score(sc, st);
   fetch("api/room", {
     method: "POST", headers: { "content-type": "application/json", "x-game-key": cfg.key },
@@ -95,7 +116,7 @@ function renderHeader() {
 
 function renderTiles() {
   const moments = new Set(sc.moments.map((m) => m.month));
-  $("#tiles").style.gridTemplateColumns = `repeat(${sc.months},1fr)`;
+  $("#tiles").style.gridTemplateColumns = `repeat(${sc.months},${sc.months < 12 ? "34px" : "1fr"})`; // jogos curtos: azulejos juntos
   $("#tiles").innerHTML = Array.from({ length: sc.months }, (_, i) => {
     const m = i + 1, mo = moments.has(m);
     const cls = ["tile", m < st.month && "past", m === st.month && "now", mo && "moment", m > 1 && dateOf(sc, m).month === 1 && "year"].filter(Boolean).join(" ");
@@ -142,7 +163,7 @@ function addFeed(f) {
   $("#feed").prepend(li);
 }
 function toast(t) { const e = $("#toast"); e.textContent = t; e.classList.add("on"); clearTimeout(toast.h); toast.h = setTimeout(() => e.classList.remove("on"), 4500); }
-const save = () => localStorage.setItem(SAVE, JSON.stringify({ cfg: { ...cfg, key: "" }, st }));
+const save = () => sc.practice || localStorage.setItem(SAVE, JSON.stringify({ cfg: { ...cfg, key: "" }, st }));
 
 // ---------- tempo ----------
 function setRunning(r) {
@@ -288,6 +309,7 @@ $("#memoForm").onsubmit = async (e) => {
 async function finish() {
   setRunning(false); clearInterval(cdTimer);
   const s = score(sc, st);
+  if (sc.practice) return practiceEnd(s);
   publish();
   $("#eTitle").textContent = st.fired ? T.firedTitle : T.endTitle;
   $("#eSub").textContent = `${cfg.team} · ${sc.title}`;
@@ -305,6 +327,16 @@ async function finish() {
   } catch (err) {
     $("#dLoading").outerHTML = `<h3>${T.momentsReview}</h3>${sc.moments.map((m) => `<p><b>${esc(m.title)}.</b></p><p class="expert">${T.expertView} ${esc(m.expert)}</p>`).join("")}<p class="err">${esc(err.message)}</p>`;
   }
+}
+// O treino acaba sem debrief do Claude (poupa um pedido) e volta ao início com a equipa e a sala preenchidas.
+function practiceEnd(s) {
+  $("#eTitle").textContent = T.practiceEndTitle;
+  $("#eSub").textContent = `${cfg.team} · ${sc.title}`;
+  $("#eBody").innerHTML = `<p>${T.practiceEnd(s.total)}</p><h3>${T.momentsReview}</h3>${sc.moments.map((m) => `<p><b>${esc(m.title)}.</b></p><p class="expert">${T.expertView} ${esc(m.expert)}</p>`).join("")}`;
+  $("#ePrint").hidden = true;
+  $("#eNew").textContent = T.practiceGo;
+  $("#eNew").onclick = () => (location.search = new URLSearchParams({ sala: cfg.room, equipa: cfg.team }).toString());
+  $("#end").showModal();
 }
 $("#ePrint").onclick = () => window.print();
 $("#eNew").onclick = () => location.reload();
