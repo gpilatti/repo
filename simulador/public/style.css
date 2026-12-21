@@ -228,3 +228,28 @@ body.board{font-size:20px}
 .coach small{color:var(--ochre-ink);font-weight:650}
 .coach p{margin:4px 0 12px;font-size:16px}
 .coach-on{outline:3px solid var(--ochre)!important;outline-offset:3px;position:relative;z-index:40}
+
+/* pausa do facilitador */
+.held{margin:0;padding:10px 20px;background:var(--ochre-soft);border-bottom:1px solid var(--ochre);color:var(--ochre-ink);font-weight:600}
+.btn-play:disabled{opacity:.5;cursor:not-allowed}
+
+/* consola do facilitador: ecrã do portátil, não projetado */
+body.console{font-size:15px}
+.console .pill{font-size:14px;padding:3px 10px;margin-right:16px}
+.console .room-code{font-size:22px}
+.console-ctl{align-items:center;margin-bottom:14px}
+.console-ctl .spacer{flex:1}
+.btn.danger{background:var(--oxide);border-color:var(--oxide)}
+.btn.danger:hover{background:#952f1e}
+a.btn{text-decoration:none}
+.console-table td{white-space:normal;vertical-align:top;padding:10px 14px}
+.console-table .score{font-size:22px}
+.dims-cell span{display:inline-block;margin:0 12px 2px 0;font-size:13px;color:var(--ink-2)}
+.dims-cell b{color:var(--cobalt-ink)}
+.console-table .last{max-width:42ch;font-size:14px}
+.console h2{font-size:18px;margin:28px 0 10px}
+.moment-block{background:var(--paper);border:1px solid var(--joint);border-left:4px solid var(--ochre);padding:10px 16px;margin-bottom:12px}
+.moment-block h3{margin:0 0 6px;font-size:15px}
+.moment-block ul{margin:0;padding-left:18px}
+.moment-block li{margin:4px 0;max-width:110ch}
+.console-table td.num{white-space:nowrap}

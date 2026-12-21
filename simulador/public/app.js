@@ -9,6 +9,7 @@ const SAVE = "simulador-jogo";
 
 let sc, st, cfg, current, timer = null, running = false, speed = 1, acc = 0;
 let moment = null, cdLeft = 0, cdTimer = null, talkedTo = new Set();
+let held = false; // pausa imposta pelo facilitador
 const chats = {}; // histórico por pessoa (só no browser)
 
 // ---------- arranque ----------
@@ -66,6 +67,39 @@ function begin(resumed = false) {
   const openFirst = () => m && !st.decisions.some((d) => d.moment === m.month) && openMoment(m);
   if (sc.tour && !resumed) tour(0, openFirst); else setTimeout(openFirst, 600);
   publish();
+  watchRoom();
+}
+
+// Em modo aula, segue o estado da sala definido na consola do facilitador.
+function watchRoom() {
+  if (cfg.mode !== "class" || !cfg.room || sc.practice) return;
+  let seen = null;
+  const check = async () => {
+    try {
+      const c = await (await fetch(`api/room?sala=${encodeURIComponent(cfg.room)}&ctl=1`)).json();
+      if (!c?.state || c.at === seen) return;
+      const first = seen === null;
+      seen = c.at;
+      if (c.now - c.at > 3 * 3600 * 1000) return; // ordem antiga de outra aula
+      if (first && c.state === "end") return; // quem entra depois do fim não é terminado à força
+      control(c.state);
+    } catch { /* sem ligação: o jogo continua */ }
+  };
+  check(); setInterval(check, 10000);
+}
+function control(state) {
+  if (state === "end") {
+    held = false; $("#held").hidden = true;
+    if (st.over) return;
+    closeMoment(); st.over = true; renderAll();
+    return finish();
+  }
+  if (state === "run" && !held) return;
+  held = state === "pause";
+  $("#held").hidden = !held;
+  setRunning(false);
+  if (held) { clearInterval(cdTimer); if (moment) showCd(); toast(T.heldOn); }
+  else { toast(T.heldOff); if (moment && cfg.mode === "class") runCd(); }
 }
 
 // Visita guiada do treino: destaca uma zona de cada vez; no fim abre o primeiro momento.
@@ -89,8 +123,18 @@ function publish() {
   const s = score(sc, st);
   fetch("api/room", {
     method: "POST", headers: { "content-type": "application/json", "x-game-key": cfg.key },
-    body: JSON.stringify({ room: cfg.room, team: cfg.team, scenario: sc.title, title: sc.career.ladder[st.career.level].title, month: st.month, months: sc.months, total: s.total, fired: st.fired || "", over: st.over }),
+    body: JSON.stringify({
+      room: cfg.room, team: cfg.team, scenario: sc.title, title: sc.career.ladder[st.career.level].title, month: st.month, months: sc.months, total: s.total, fired: st.fired || "", over: st.over,
+      detail: { dims: s.dims.map(({ label, value }) => ({ label, value })), fired: st.fired || "", decisions: st.decisions.map(decisionDetail) },
+    }),
   }).catch(() => {});
+}
+
+// Para a consola: resumo do Claude e nota de comunicação, nunca o texto do memorando.
+function decisionDetail(d) {
+  const c = d.communication;
+  const comm = c ? Math.round(((+c.clarity || 3) + (+c.reasoning || 3) + (+c.consultation || 3)) / 3 * 10) / 10 : null;
+  return { month: d.month, moment: d.moment, title: sc.moments.find((m) => m.month === d.moment)?.title ?? "", summary: d.summary || "", comm };
 }
 
 // ---------- render ----------
@@ -167,8 +211,9 @@ const save = () => sc.practice || localStorage.setItem(SAVE, JSON.stringify({ cf
 
 // ---------- tempo ----------
 function setRunning(r) {
-  running = r && !st.over && !moment;
+  running = r && !st.over && !moment && !held;
   const b = $("#playBtn");
+  b.disabled = held;
   b.innerHTML = `<svg class="i"><use href="#i-${running ? "pause" : "play"}"/></svg><span>${running ? T.pause : T.play}</span>`;
   b.setAttribute("aria-label", running ? T.pause : T.play);
   $("#feedState").textContent = running ? T.running : T.paused;
@@ -203,8 +248,8 @@ function openMoment(m) {
   if (cfg.mode === "class") { cdLeft = sc.decisionSeconds; runCd(); } else { $("#mCount").textContent = T.noLimit; $("#countdown").textContent = T.noLimit; }
   $("#moment").showModal();
 }
-function runCd() { showCd(); clearInterval(cdTimer); cdTimer = setInterval(() => { cdLeft--; showCd(); if (cdLeft <= 0) timeout(); }, 1000); }
-function showCd() { for (const e of [$("#countdown"), $("#mCount")]) { e.textContent = fmt(Math.max(0, cdLeft)); e.classList.add("live"); } }
+function runCd() { if (held) return showCd(); showCd(); clearInterval(cdTimer); cdTimer = setInterval(() => { cdLeft--; showCd(); if (cdLeft <= 0) timeout(); }, 1000); }
+function showCd() { for (const e of [$("#countdown"), $("#mCount")]) { e.textContent = fmt(Math.max(0, cdLeft)) + (held ? ` · ${T.heldShort}` : ""); e.classList.add("live"); } }
 function closeMoment() { clearInterval(cdTimer); moment = null; $("#countdown").classList.remove("live"); if ($("#moment").open) $("#moment").close(); renderHeader(); }
 function timeout() {
   const text = applyDefault(sc, st, moment);
@@ -307,6 +352,7 @@ $("#memoForm").onsubmit = async (e) => {
 
 // ---------- fim ----------
 async function finish() {
+  if ($("#end").open) return;
   setRunning(false); clearInterval(cdTimer);
   const s = score(sc, st);
   if (sc.practice) return practiceEnd(s);

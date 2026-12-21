@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="pt-PT">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Consola do facilitador</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body class="console">
+<header class="top">
+  <div class="brand"><b data-t="console"></b><span data-t="startTitle"></span></div>
+  <div class="clock"><span class="pill" id="state"></span><span class="room-code num" id="code"></span></div>
+</header>
+<main class="board-main">
+  <form id="login" class="board-pick" hidden>
+    <p data-t="consoleIntro"></p>
+    <div class="row">
+      <div class="field"><label for="lRoom" data-t="room"></label><input id="lRoom" maxlength="12" autocomplete="off" required pattern="[A-Za-z0-9\-]{3,12}"></div>
+      <div class="field"><label for="lKey" data-t="facKey"></label><input id="lKey" type="password" maxlength="80" autocomplete="off" required></div>
+    </div>
+    <p class="err" id="lErr" role="alert"></p>
+    <div class="row"><button class="btn ochre" data-t="consoleOpen"></button></div>
+  </form>
+  <section id="live" hidden>
+    <div class="row console-ctl">
+      <button class="btn ochre" data-action="pause" data-t="ctlPause"></button>
+      <button class="btn" data-action="run" data-t="ctlRun"></button>
+      <button class="btn danger" data-action="end" data-t="ctlEnd"></button>
+      <span class="hint" data-t="ctlDelay"></span>
+      <span class="spacer"></span>
+      <button class="btn ghost" id="refresh" data-t="refresh"></button>
+      <a class="btn ghost" id="boardLink" target="_blank" data-t="openBoard"></a>
+    </div>
+    <p class="err" id="err" role="alert"></p>
+    <table class="board-table console-table">
+      <thead><tr><th>#</th><th data-t="colTeam"></th><th data-t="colMonth"></th><th class="r" data-t="colScore"></th><th data-t="colDims"></th><th data-t="colLast"></th></tr></thead>
+      <tbody id="rows"></tbody>
+    </table>
+    <p class="hint" id="note" role="status"></p>
+    <h2 data-t="byMoment"></h2>
+    <div id="moments"></div>
+  </section>
+</main>
+<script type="module" src="consola.js"></script>
+</body>
+</html>

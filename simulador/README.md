@@ -9,6 +9,7 @@ Simulador para aulas com executivos. O jogador lidera dados numa fintech BNPL; d
 - `functions/api/claude.js`: chama a API da Anthropic. Guarda a chave e valida os pedidos.
 - `functions/api/room.js`: recebe a pontuação de cada equipa e serve o placar da sala (KV).
 - `public/placar.html`: placar para projetar.
+- `public/consola.html`: consola do facilitador (detalhe das equipas, decisões por momento, pausar, retomar e terminar o jogo).
 - `test/`: testes do motor e da função (`npm test`) e um e2e com Playwright (`node test/e2e.cjs`).
 - `mockup.html`: maquete de referência, não é publicada.
 
@@ -29,19 +30,20 @@ ANTHROPIC_API_KEY=... GAME_KEY=... npx wrangler pages dev public
 ## Publicar no Cloudflare Pages
 
 1. Criar um projeto Pages ligado a este repositório, com diretório raiz `simulador`, sem comando de build e diretório de saída `public`. A pasta `functions/` é detetada automaticamente.
-2. Em Settings, Variables and Secrets, definir `ANTHROPIC_API_KEY` (secret) e `GAME_KEY` (o código de turma que os alunos escrevem no início).
+2. Em Settings, Variables and Secrets, definir `ANTHROPIC_API_KEY` (secret), `GAME_KEY` (o código de turma que os alunos escrevem no início) e `FACILITATOR_KEY` (secret, só para o facilitador; tem de ser diferente do `GAME_KEY`).
 3. Criar um namespace KV (por exemplo `simulador-salas`) e ligá-lo ao projeto em Settings, Bindings, com o nome `ROOMS`.
 4. Na Anthropic Console, pôr um limite de gasto mensal na chave. Não existe ainda limite por sala.
 
 ## Em aula
 
-1. Abrir `/placar.html`, gerar um código e projetar a página.
+1. Abrir `/placar.html`, gerar um código e projetar a página. No portátil, abrir `/consola.html?sala=CODIGO` com a chave do facilitador.
 2. Os alunos abrem o endereço que aparece no placar, escrevem o nome da equipa e o código da turma e carregam em "Fazer o treino primeiro". A semana zero (`public/scenarios/semana-zero.json`) tem uma visita guiada, três meses de jogo e um momento de decisão. Não conta, não vai para o placar e não pede debrief ao Claude.
 3. No fim do treino, "Começar o jogo a sério" volta ao início com a equipa e a sala preenchidas. Escolhem o cenário e o modo aula.
 4. Cada equipa publica a pontuação ao fim de cada mês de jogo; o placar atualiza a cada 15 segundos (um mês de jogo).
+5. Na consola: "Pausar todas as equipas" pára o relógio e a contagem de todos (para explicar algo à turma), "Retomar" devolve-os, e "Terminar o jogo" acaba o jogo de todas as equipas no mês em que estão, para cumprir os 30 minutos. As equipas recebem a ordem em até 10 segundos. Na secção "Momento a momento" está o que cada equipa decidiu em cada momento, para o debrief.
 
-Limites do plano gratuito do KV: 1000 escritas e 1000 listagens por dia. Uma turma de 10 equipas faz cerca de 250 escritas por jogo, e o placar aberto durante uma hora faz cerca de 240 listagens. Dá para duas ou três aulas por dia; acima disso, o plano Workers Paid (5 USD por mês).
+Limites do plano gratuito do KV: 1000 escritas, 1000 listagens e 100 000 leituras por dia. Uma turma de 10 equipas faz cerca de 250 escritas por jogo. Durante uma hora, o placar faz cerca de 240 listagens e a consola cerca de 120; cada aluno lê o estado da sala a cada 10 segundos (leituras, que chegam bem). Dá para duas aulas por dia; acima disso, o plano Workers Paid (5 USD por mês).
 
 ## Dados
 
-O jogo guarda o estado no navegador (localStorage). O servidor guarda só nome da equipa, cargo e pontuação de cada sala, durante 30 dias; o texto das decisões e das conversas é enviado à API da Anthropic.
+O jogo guarda o estado no navegador (localStorage). O servidor guarda, por sala e durante 30 dias, o nome da equipa, o cargo, a pontuação e um resumo de cada decisão escrito pelo Claude (nunca o texto do memorando nem as conversas). Só a consola, com a chave do facilitador, vê os resumos; o texto das decisões e das conversas é enviado à API da Anthropic.

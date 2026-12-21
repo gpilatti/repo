@@ -15,21 +15,26 @@ const ok = (c, m) => { if (!c) { console.error("FALHOU:", m); process.exitCode =
   const b = await chromium.launch(); const p = await b.newPage({ viewport: { width: 1440, height: 900 } });
   const errs = []; p.on("pageerror", (e) => errs.push(e.message));
   const calls = [];
-  await p.route("**/api/claude", async (route) => {
+  const claudeRoute = async (route) => {
     const body = JSON.parse(route.request().postData()); calls.push(body);
     const res = body.mode === "chat" ? { reply: "Estou cansada, mas posso ajudar.", reveal: 0, moodDelta: 2, trustDelta: 3 }
       : body.mode === "memo" ? { summary: "Dashboard e validação", actions: [{ type: "initiative", ref: "growth_dashboard", kpi: "", delta: 0 }, { type: "initiative", ref: "model_validation", kpi: "", delta: 0 }], communication: { clarity: 4, reasoning: 3, consultation: 4, feedback: "Claro, falta o impacto no risco." }, reactions: [{ personId: "hb", text: "Finalmente alguém pergunta pelo modelo.", moodDelta: 4, trustDelta: 6 }] }
       : { headline: "Um mandato prudente.", people: [{ personId: "rv", verdict: "Queria mais velocidade." }], moments: [{ month: 1, comparison: "Bem." }], lessons: ["Medir antes de prometer."] };
     await route.fulfill({ json: res });
-  });
+  };
+  await p.route("**/api/claude", claudeRoute);
   // placar: usa a função real com um KV em memória
-  const { postScore, getBoard } = await import("../functions/api/room.js");
-  const store = new Map();
-  const kvEnv = { GAME_KEY: "turma", ROOMS: { put: async (k, v, o) => store.set(k, o.metadata), list: async ({ prefix }) => ({ keys: [...store].filter(([k]) => k.startsWith(prefix)).map(([name, metadata]) => ({ name, metadata })) }) } };
+  const { route: roomApi } = await import("../functions/api/room.js");
+  const kv = new Map();
+  const store = { get: (k) => kv.get(k)?.meta, keys: () => kv.keys() }; // metadata por equipa, como o placar a vê
+  const kvEnv = { GAME_KEY: "turma", FACILITATOR_KEY: "prof", ROOMS: {
+    put: async (k, v, o) => kv.set(k, { v, meta: o?.metadata }), get: async (k) => kv.get(k)?.v ?? null,
+    list: async ({ prefix }) => ({ keys: [...kv].filter(([k]) => k.startsWith(prefix)).map(([name, x]) => ({ name, metadata: x.meta })) }) } };
+  const postScore = (req, e) => roomApi(req, e);
   const roomRoute = async (route) => {
     const q = route.request();
     const req = new Request(q.url(), { method: q.method(), headers: q.headers(), body: q.method() === "POST" ? q.postData() : undefined });
-    const res = await (q.method() === "POST" ? postScore(req, kvEnv) : getBoard(req, kvEnv));
+    const res = await roomApi(req, kvEnv);
     await route.fulfill({ status: res.status, json: await res.json() });
   };
   await p.route("**/api/room*", roomRoute);
@@ -76,6 +81,43 @@ const ok = (c, m) => { if (!c) { console.error("FALHOU:", m); process.exitCode =
   await board.screenshot({ path: ".impeccable/review/board.png" });
   await board.goto(url + "placar.html"); await board.click("#pNew");
   ok(/^[A-Z2-9]{5}$/.test(await board.inputValue("#pRoom")), "placar gera código de sala");
+  // consola do facilitador: detalhe das equipas e controlo da sala
+  const con = await b.newPage({ viewport: { width: 1440, height: 900 } });
+  con.on("pageerror", (e) => errs.push(e.message));
+  con.on("dialog", (d) => d.accept());
+  await con.route("**/api/room*", roomRoute);
+  await con.goto(url + "consola.html?sala=abc");
+  await con.fill("#lKey", "errada"); await con.click("#login button");
+  await con.waitForSelector("#lErr:has-text('inválida')");
+  ok(true, "consola recusa chave errada");
+  await con.goto(url + "consola.html?sala=abc");
+  await con.fill("#lKey", "prof"); await con.click("#login button");
+  await con.waitForSelector("text=Dashboard e validação");
+  ok((await con.textContent("#moments")).includes("O pedido da CEO"), "consola mostra decisões por momento");
+  await con.screenshot({ path: ".impeccable/review/console.png", fullPage: true });
+
+  const s2 = await b.newPage({ viewport: { width: 1440, height: 900 } });
+  s2.on("pageerror", (e) => errs.push(e.message));
+  await s2.route("**/api/room*", roomRoute); await s2.route("**/api/claude", claudeRoute);
+  await s2.clock.install();
+  await s2.goto(url + "?sala=abc");
+  await s2.fill("#sTeam", "Equipa Pausa"); await s2.fill("#sKey", "turma"); await s2.click("#sGo");
+  await s2.clock.runFor(1000);
+  await con.click('[data-action="pause"]'); await con.waitForSelector("#state:has-text('pausa')");
+  await s2.clock.runFor(10000);
+  const c1 = await s2.textContent("#mCount"); await s2.clock.runFor(5000);
+  ok(await s2.isVisible("#held") && c1 === (await s2.textContent("#mCount")) && await s2.isDisabled("#playBtn"), "pausa do facilitador congela a contagem");
+  await s2.screenshot({ path: ".impeccable/review/held.png" });
+  await con.click('[data-action="run"]'); await con.waitForSelector("#state:has-text('decorrer')");
+  await s2.clock.runFor(10000);
+  await s2.waitForSelector("#held", { state: "hidden", timeout: 5000 }).catch(() => {});
+  await s2.clock.runFor(3000); // a resposta do servidor chega em tempo real, depois do relógio falso avançar
+  ok(!(await s2.isVisible("#held")) && (await s2.textContent("#mCount")) !== c1, "retomar devolve a contagem");
+  await con.click('[data-action="end"]'); await con.waitForSelector("#state:has-text('Terminado')");
+  await s2.clock.runFor(10000);
+  await s2.waitForSelector("#end[open]", { timeout: 5000 }).catch(() => {});
+  ok(await s2.isVisible("#end") && store.get("ABC:equipa pausa")?.status === "over", "terminar fecha o jogo da equipa e publica");
+
   // semana zero: visita guiada, um momento, fim sem debrief e sem placar
   const z = await b.newPage({ viewport: { width: 1440, height: 900 } });
   z.on("pageerror", (e) => errs.push(e.message));
