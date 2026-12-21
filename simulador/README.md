@@ -23,16 +23,22 @@ npm install
 npm test
 ```
 
+Os segredos para testar localmente vão num ficheiro `.dev.vars` (ignorado pelo git), uma linha por variável, por exemplo `GAME_KEY=turma`.
+
 ```bash
-ANTHROPIC_API_KEY=... GAME_KEY=... npx wrangler pages dev public
+npx wrangler dev
 ```
 
-## Publicar no Cloudflare Pages
+## Publicar no Cloudflare (Workers)
 
-1. Criar um projeto Pages ligado a este repositório, com diretório raiz `simulador`, sem comando de build e diretório de saída `public`. A pasta `functions/` é detetada automaticamente.
-2. Em Settings, Variables and Secrets, definir `ANTHROPIC_API_KEY` (secret), `GAME_KEY` (o código de turma que os alunos escrevem no início) e `FACILITATOR_KEY` (secret, só para o facilitador; tem de ser diferente do `GAME_KEY`).
-3. Criar um namespace KV (por exemplo `simulador-salas`) e ligá-lo ao projeto em Settings, Bindings, com o nome `ROOMS`.
-4. Na Anthropic Console, pôr um limite de gasto mensal na chave. Não existe ainda limite por sala.
+O projeto publica-se como Worker com ficheiros estáticos (`wrangler.jsonc` e `worker.js`). A pasta `functions/` continua a servir para Cloudflare Pages, se um dia for preciso.
+
+1. Workers & Pages, abrir o Worker `simulador` (ou criar um, ligado ao repositório, com esse nome exato).
+2. Settings, Build: ramo `claude/inspiring-feynman-tihoak`, diretório raiz `simulador`, build command `npm ci`, deploy command `npx wrangler deploy`.
+3. Settings, Variables and Secrets: `ANTHROPIC_API_KEY`, `GAME_KEY` (o código de turma que os alunos escrevem no início) e `FACILITATOR_KEY` (só para o facilitador, diferente do `GAME_KEY`), todos do tipo Secret.
+4. O KV `ROOMS` é criado pelo Wrangler no primeiro deploy; não é preciso criá-lo à mão.
+5. Na Anthropic Console, pôr um limite de gasto mensal na chave. Não existe ainda limite por sala.
+6. Voltar a publicar (Deployments, Retry) depois de criar os segredos.
 
 ## Em aula
 

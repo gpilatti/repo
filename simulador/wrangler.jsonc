@@ -1,0 +1,11 @@
+// Configuração do Worker. O nome tem de ser igual ao do projeto no Cloudflare.
+// Segredos (dashboard, Settings, Variables and Secrets): ANTHROPIC_API_KEY, GAME_KEY, FACILITATOR_KEY.
+{
+  "name": "simulador",
+  "main": "worker.js",
+  "compatibility_date": "2026-12-01",
+  "compatibility_flags": ["nodejs_compat"],
+  "assets": { "directory": "./public", "binding": "ASSETS" },
+  // Sem "id": o Wrangler cria o namespace no primeiro deploy.
+  "kv_namespaces": [{ "binding": "ROOMS" }]
+}

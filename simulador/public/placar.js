@@ -12,7 +12,7 @@ if (room.length < 3) {
 } else {
   $("#live").hidden = false;
   $("#code").textContent = `${T.boardRoom} ${room}`;
-  $("#join").textContent = `${location.origin}${location.pathname.replace(/placar\.html$/, "")}?sala=${room}`;
+  $("#join").textContent = `${location.origin}${location.pathname.replace(/placar(\.html)?$/, "")}?sala=${room}`;
   document.title = `${T.board} ${room}`;
   // 15 s = um mês de jogo. O KV gratuito só aceita 1000 list() por dia; não consultar com o separador escondido.
   load(); setInterval(() => document.hidden || load(), 15000);
