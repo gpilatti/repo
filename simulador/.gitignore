@@ -2,3 +2,5 @@ node_modules/
 .wrangler/
 .impeccable/review/
 .impeccable/questions/
+.dev.vars*
+.env*
