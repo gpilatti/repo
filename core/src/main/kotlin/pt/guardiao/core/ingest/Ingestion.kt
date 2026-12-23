@@ -1,5 +1,6 @@
 package pt.guardiao.core.ingest
 
+import pt.guardiao.core.context.DisplayNameContextProvider
 import pt.guardiao.core.model.Completeness
 import pt.guardiao.core.model.IncomingMessage
 import pt.guardiao.core.model.MessageSource
@@ -89,12 +90,30 @@ object NotificationAdapter : MessageSourceAdapter<NotificationFields> {
         Regex("""(?i)^\s*(conte[uú]do oculto|contents hidden)\s*$"""),
     )
 
-    override fun toMessage(input: NotificationFields): IncomingMessage? {
+    override fun toMessage(input: NotificationFields): IncomingMessage? = build(input, input.messages.lastOrNull())
+
+    /**
+     * The last messages of the newest sender joined together. Scammers often split
+     * the story ("Olá mãe", "mudei de número", "preciso de 480€") and each piece
+     * alone looks harmless. Only for senders shown as a number: a daughter's
+     * unrelated messages ("o telemóvel caiu na água", "manda por MB WAY") would
+     * otherwise add up to a false alarm. Null when there is nothing to join.
+     */
+    fun toConversation(input: NotificationFields): IncomingMessage? {
+        val sender = input.messages.lastOrNull()?.first
+        val parts = input.messages.filter { it.first == sender }.takeLast(MAX_JOINED).map { it.second }
+        if (parts.size < 2) return null
+        return build(input, sender to parts.joinToString("\n"))
+            ?.takeIf { DisplayNameContextProvider.isPhoneNumber(it.senderDisplayName) }
+    }
+
+    private const val MAX_JOINED = 6
+
+    private fun build(input: NotificationFields, latest: Pair<String?, String>?): IncomingMessage? {
         if (!SupportedApps.isSupported(input.packageName)) return null
         if (input.isGroupSummary || input.isOngoing) return null
         val isWhatsApp = input.packageName in SupportedApps.WHATSAPP
 
-        val latest = input.messages.lastOrNull()
         val body = (latest?.second ?: input.bigText ?: input.textLines.lastOrNull() ?: input.text)?.trim().orEmpty()
         if (body.isEmpty()) return null
 

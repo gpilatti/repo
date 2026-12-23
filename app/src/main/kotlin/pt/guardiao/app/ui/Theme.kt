@@ -23,6 +23,10 @@ private val Light = lightColorScheme(
     onSurface = Color(0xFF1A1A1A),
     surfaceVariant = Color(0xFFEDEFF2),
     onSurfaceVariant = Color(0xFF2B2B2B),
+    surfaceContainer = Color(0xFFEDEFF2),
+    surfaceContainerHigh = Color(0xFFEDEFF2),
+    secondaryContainer = Color(0xFFC9DCEF),
+    onSecondaryContainer = Color(0xFF14324F),
 )
 
 private val Dark = darkColorScheme(
@@ -34,6 +38,10 @@ private val Dark = darkColorScheme(
     onSurface = Color(0xFFF2F2F2),
     surfaceVariant = Color(0xFF2A2D31),
     onSurfaceVariant = Color(0xFFE6E6E6),
+    surfaceContainer = Color(0xFF1C1C1C),
+    surfaceContainerHigh = Color(0xFF2A2D31),
+    secondaryContainer = Color(0xFF2F4F6E),
+    onSecondaryContainer = Color(0xFFF2F2F2),
 )
 
 /** Large, high-contrast type. All sizes are in sp, so the system font size setting applies. */

@@ -35,6 +35,7 @@ class PhraseRuleDetector(private val rules: List<PhraseRule> = Lexicon.ALL) : Fr
             for (regex in rule.regexes) {
                 for (match in regex.findAll(folded)) {
                     if (rule.negatable && isNegated(folded, match.range.first)) continue
+                    if (isReported(folded, match.range.first)) continue
                     excerpts += Evidence(input.text.excerpt(match.range.first, match.range.last + 1))
                     if (excerpts.size >= MAX_EVIDENCE_PER_RULE) break
                 }
@@ -60,7 +61,18 @@ class PhraseRuleDetector(private val rules: List<PhraseRule> = Lexicon.ALL) : Fr
         return NEGATION.containsMatchIn(before)
     }
 
+    /**
+     * "Há mensagens falsas a dizer que a conta foi bloqueada" describes a scam, it is not one.
+     * Same sentence only, so a warning at the start does not excuse a request that follows.
+     */
+    private fun isReported(folded: String, matchStart: Int): Boolean {
+        val before = folded.substring((matchStart - REPORT_WINDOW).coerceAtLeast(0), matchStart)
+        return REPORTED.containsMatchIn(before.substring(before.indexOfLast { it in ".!?\n" } + 1))
+    }
+
     private companion object {
+        const val REPORT_WINDOW = 160
+        val REPORTED = Regex("""\b(mensagens (falsas|fraudulentas)|se (te|lhe) ligarem|ha quem se faca passar|a quem lhe envia mensagens|fake messages)\b""")
         const val MAX_EVIDENCE_PER_RULE = 2
         const val NEGATION_WINDOW = 30
         val NEGATION = Regex("""\b(nunca|nao|jamais|nem|never|not|don't|do not|nobody|ninguem)\b""")

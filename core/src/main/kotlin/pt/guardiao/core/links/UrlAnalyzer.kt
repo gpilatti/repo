@@ -108,10 +108,12 @@ class UrlAnalyzer : FraudSignalDetector {
 
     private fun lookalike(link: ParsedLink): Finding? {
         val host = deobfuscate(IDN.toUnicode(link.host, IDN.ALLOW_UNASSIGNED))
-        val compact = host.replace("-", "").replace(".", "")
+        // The raw host too: undoing digit swaps would hide names that really have digits, such as "sns24".
+        val compact = host.replace("-", "").replace(".", "") + " " + link.host.replace("-", "").replace(".", "")
+        val parts = host.split('.', '-') + link.host.split('.', '-')
         for (brand in OfficialDomains.BRANDS) {
             val mentioned = brand.tokens.any { token ->
-                if (brand.exactOnly || token.length <= 4) host.split('.', '-').any { it == token } else compact.contains(token)
+                if (brand.exactOnly || token.length <= 4) parts.any { it == token } else compact.contains(token)
             }
             if (!mentioned) continue
             val official = brand.domains.any { LinkParser.isOnDomain(link.host, it) }

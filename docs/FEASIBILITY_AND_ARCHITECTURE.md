@@ -55,7 +55,7 @@ The app works fully without notification access: manual and shared-text checks a
 
 **Google Play**: no specific declaration form for notification listeners was found (snippet). The User Data policy applies: a prominent in-app disclosure, explicit consent, a privacy policy, and an accurate Data safety section. The "Permissions and APIs that Access Sensitive Information" page (answer 16558241, snippet only) requires requesting access in context, only for features shown in the store listing, and never selling data.
 
-**MVP use**: implemented in `app/.../notify/MessageNotificationListener.kt`. Only packages in `SupportedApps` are read; the package name is checked before any content is touched. Only the newest incoming message is analysed. Messages written by the phone's owner (MessagingStyle messages without a `Person`) are skipped.
+**MVP use**: implemented in `app/.../notify/MessageNotificationListener.kt`. Only packages in `SupportedApps` are read; the package name is checked before any content is touched. The newest incoming message is analysed first. If it looks harmless and the sender is shown as a number, the last six visible messages of that sender are analysed together, because scams are often told in pieces. Messages written by the phone's owner (MessagingStyle messages without a `Person`) are skipped.
 
 ## B. Email provider APIs
 
@@ -97,7 +97,7 @@ app (Android, Kotlin, Jetpack Compose, Material 3)
   MainActivity        UI state machine, share and text-selection intents
   ui/                 screens and design system
   notify/             MessageNotificationListener, AlertNotifier
-  data/               Settings (non-sensitive), ProtectionStatus, RecentAlerts (memory only)
+  data/               Settings (also stores the warning list), ProtectionStatus
         |
         v
 core (plain Kotlin, no Android dependency, unit-tested on any JVM)
@@ -110,16 +110,16 @@ core (plain Kotlin, no Android dependency, unit-tested on any JVM)
   ai/         InferenceProvider, BoundedInference (optional, validated, cannot lower risk)
   policy/     RiskPolicy (combination rules, uncertainty, recommended actions)
   explain/    ExplanationGenerator, PtPtCatalog, EnglishCatalog
-  alert/      AlertDispatcher, AlertPayload (codes only), AlertDeduplicator, AlertThreshold
+  alert/      AlertPayload (codes only), AlertHistory, AlertReminders, AlertDeduplicator, AlertThreshold
   privacy/    Redactor, SafeLogger
   FraudAnalyzer   the bounded pipeline
 ```
 
-Mapping to the requested interfaces: `MessageSourceAdapter`, `ContextProvider`, `FraudSignalDetector`, `ThreatIntelligenceProvider`, `InferenceProvider` and `AlertDispatcher` exist with those names. `MessageNormalizer` is `NormalizedText` plus `EntityExtractor`. `RiskAssessmentEngine` is `FraudAnalyzer` with `RiskPolicy`. `ExplanationGenerator` exists with that name.
+Mapping to the requested interfaces: `MessageSourceAdapter`, `ContextProvider`, `FraudSignalDetector`, `ThreatIntelligenceProvider`, and `InferenceProvider` exist with those names. `MessageNormalizer` is `NormalizedText` plus `EntityExtractor`. `RiskAssessmentEngine` is `FraudAnalyzer` with `RiskPolicy`. `ExplanationGenerator` exists with that name.
 
 ### Pipeline
 
-1. **Normalise**: bound to 8,000 characters; fold case, accents and common Cyrillic and Greek lookalike letters, keeping a one-to-one character map so evidence can be quoted from the original.
+1. **Normalise**: bound to 8,000 characters; remove invisible characters and spacing tricks ("c ó d i g o"), undo styled letters, fold case, accents and common Cyrillic and Greek lookalike letters, keeping a one-to-one character map with the cleaned text so evidence can be quoted.
 2. **Extract**: links (with and without `https://`), phone numbers, IBANs, amounts, email addresses.
 3. **Context**: for WhatsApp, a title that looks like a phone number means the sender is not a saved contact. This is recorded as an inference. Nothing else about conversation history is assumed.
 4. **Deterministic detectors**: phrase rules in European Portuguese (with common Brazilian variants) and English; local link analysis; IBAN detection; sender name versus domain checks; risky attachment types. A detector that throws is ignored, not fatal.
@@ -127,7 +127,7 @@ Mapping to the requested interfaces: `MessageSourceAdapter`, `ContextProvider`, 
 6. **AI** (optional, off in the MVP): see below.
 7. **Policy**: combination rules decide the level. See [TESTING_AND_EVALUATION.md](TESTING_AND_EVALUATION.md).
 8. **Explanation**: built from codes only, at most three reasons and four actions.
-9. **Alert**: only HIGH and CRITICAL produce a notification. The notification carries codes, not content.
+9. **Alert**: only HIGH and CRITICAL produce a notification. The notification names the sender, never the content.
 
 ### Decisions
 
@@ -142,6 +142,10 @@ Trade-off: some scams with a single strong sign are shown as "Merece atenção" 
 **Decision: alerts never contain message content.**
 Business reason: the lock screen, Android's notification history, and the intent that opens the app never hold the message.
 Trade-off: when the user opens an alert, the app shows the reasons, but cannot quote the message (it was discarded).
+
+**Decision: the large warning opens our own screen; it is not a full-screen notification.**
+Business reason: a notification at the top disappears after a few seconds, just when the person starts reading the message. Google Play limits `USE_FULL_SCREEN_INTENT` to calling and alarm apps ([policy](https://support.google.com/googleplay/android-developer/answer/13392821), [Android](https://source.android.com/docs/core/permissions/fsi-limits); seen as search snippets), so it is not an option here.
+Trade-off: it needs the optional "aparecer por cima" permission, one more step. Without it, the warning is repeated as a notification. That this permission lets an app open its own screen from the background is documented Android behaviour as we know it, but it was **not verified on a real phone**.
 
 **Decision: plain Kotlin engine separate from the Android app.**
 Business reason: the engine can be tested and improved without a phone, and reused later (for example in an iOS app or a server-side tip line).

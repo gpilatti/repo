@@ -18,6 +18,7 @@ import pt.guardiao.core.intel.NoThreatIntelligence
 import pt.guardiao.core.intel.Reputation
 import pt.guardiao.core.intel.ThreatIntelligenceProvider
 import pt.guardiao.core.links.LinkParser
+import pt.guardiao.core.links.OfficialDomains
 import pt.guardiao.core.links.UrlAnalyzer
 import pt.guardiao.core.model.Confidence
 import pt.guardiao.core.model.Evidence
@@ -25,6 +26,7 @@ import pt.guardiao.core.model.Finding
 import pt.guardiao.core.model.FindingKind
 import pt.guardiao.core.model.IncomingMessage
 import pt.guardiao.core.model.Limitation
+import pt.guardiao.core.model.MessageSource
 import pt.guardiao.core.model.Provenance
 import pt.guardiao.core.model.RiskAssessment
 import pt.guardiao.core.model.SignalType
@@ -55,7 +57,9 @@ class FraudAnalyzer(
     private val usesInference = inferenceProvider !== NoInference
 
     suspend fun analyse(message: IncomingMessage): RiskAssessment {
-        val text = NormalizedText.of(message.body + (message.subject?.let { "\n$it" } ?: ""))
+        // In email the claimed organisation is often only in the sender name.
+        val sender = message.senderDisplayName.takeIf { message.source == MessageSource.EMAIL_NOTIFICATION }
+        val text = NormalizedText.of(listOfNotNull(message.body, message.subject, sender).joinToString("\n"))
         val entities = EntityExtractor.extract(text)
         val context = contextProvider.contextFor(message)
         val input = AnalysisInput(message, text, entities, context)
@@ -90,8 +94,9 @@ class FraudAnalyzer(
             findings = findings,
             context = context,
             completeness = message.completeness,
-            hasLinks = hosts.isNotEmpty(),
+            hasLinks = hosts.any { !OfficialDomains.isOfficial(it) },
             extraLimitations = limitations,
+            officialLinksOnly = hosts.isNotEmpty() && hosts.all { OfficialDomains.isOfficial(it) },
         )
         logger.log(LogEvent.ANALYSIS_COMPLETED, assessment.level.ordinal, assessment.findings.size)
         return assessment

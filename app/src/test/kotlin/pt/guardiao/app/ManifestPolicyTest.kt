@@ -19,8 +19,15 @@ class ManifestPolicyTest {
     @Test fun `no broad or restricted permissions`() {
         listOf(
             "READ_SMS", "RECEIVE_SMS", "READ_CONTACTS", "READ_CALL_LOG", "BIND_ACCESSIBILITY_SERVICE",
-            "QUERY_ALL_PACKAGES", "READ_EXTERNAL_STORAGE", "MANAGE_EXTERNAL_STORAGE", "SYSTEM_ALERT_WINDOW",
+            "QUERY_ALL_PACKAGES", "READ_EXTERNAL_STORAGE", "MANAGE_EXTERNAL_STORAGE",
         ).forEach { assertFalse(it, manifest.contains(it)) }
+    }
+
+    /** The "aparecer por cima" permission is only for opening our own warning screen. */
+    @Test fun `nothing is drawn over other apps`() {
+        File("src/main/kotlin").walkTopDown().filter { it.extension == "kt" }.forEach { f ->
+            listOf("TYPE_APPLICATION_OVERLAY", "WindowManager").forEach { assertFalse("${f.name} uses $it", f.readText().contains(it)) }
+        }
     }
 
     @Test fun `backups are disabled`() {

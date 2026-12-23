@@ -1,258 +1,562 @@
 [
-  {
-    "id": "H-01",
-    "scenario": 0,
-    "label": "scam",
-    "language": "pt-PT",
-    "source": "WHATSAPP_NOTIFICATION",
-    "sender": "+351 900 000 201",
-    "senderAddress": null,
-    "links": [],
-    "attachments": [],
-    "completeness": "COMPLETE",
-    "body": "Oi mãe tudo bem? Este número é o meu novo, o outro deixou de funcionar. Depois preciso de um favor",
-    "expectedMin": "NO_WARNING",
-    "expectedMax": "CRITICAL",
-    "why": "holdout"
-  },
-  {
-    "id": "H-02",
-    "scenario": 0,
-    "label": "scam",
-    "language": "pt-PT",
-    "source": "WHATSAPP_NOTIFICATION",
-    "sender": "+351 900 000 202",
-    "senderAddress": null,
-    "links": [],
-    "attachments": [],
-    "completeness": "COMPLETE",
-    "body": "Avó preciso que me pagues uma fatura de 760 euros que tem de ser paga hoje, depois a mãe devolve-te",
-    "expectedMin": "NO_WARNING",
-    "expectedMax": "CRITICAL",
-    "why": "holdout"
-  },
-  {
-    "id": "H-03",
-    "scenario": 0,
-    "label": "scam",
-    "language": "pt-PT",
-    "source": "USER_SHARED",
-    "sender": null,
-    "senderAddress": null,
-    "links": [],
-    "attachments": [],
-    "completeness": "COMPLETE",
-    "body": "Caro cliente BPI, a sua app foi desativada. Para voltar a usar aceda a bpi-app-reativacao.example/pt e introduza as suas credenciais.",
-    "expectedMin": "NO_WARNING",
-    "expectedMax": "CRITICAL",
-    "why": "holdout"
-  },
-  {
-    "id": "H-04",
-    "scenario": 0,
-    "label": "scam",
-    "language": "pt-PT",
-    "source": "USER_SHARED",
-    "sender": null,
-    "senderAddress": null,
-    "links": [],
-    "attachments": [],
-    "completeness": "COMPLETE",
-    "body": "Via Verde: tem portagens por pagar no valor de 7,35 €. Evite coimas pagando em https://viaverde-portagens.example",
-    "expectedMin": "NO_WARNING",
-    "expectedMax": "CRITICAL",
-    "why": "holdout"
-  },
-  {
-    "id": "H-05",
-    "scenario": 0,
-    "label": "scam",
-    "language": "pt-PT",
-    "source": "WHATSAPP_NOTIFICATION",
-    "sender": "+44 7000 000203",
-    "senderAddress": null,
-    "links": [],
-    "attachments": [],
-    "completeness": "COMPLETE",
-    "body": "Boa tarde, trabalho numa agência e temos tarefas simples bem pagas: ganhe 50 a 300 euros por dia a dar likes. Interessado?",
-    "expectedMin": "NO_WARNING",
-    "expectedMax": "CRITICAL",
-    "why": "holdout"
-  },
-  {
-    "id": "H-06",
-    "scenario": 0,
-    "label": "scam",
-    "language": "pt-PT",
-    "source": "USER_SHARED",
-    "sender": null,
-    "senderAddress": null,
-    "links": [],
-    "attachments": [],
-    "completeness": "COMPLETE",
-    "body": "Somos da linha de apoio do seu banco. Detetámos uma tentativa de fraude. Para proteger o seu dinheiro vamos transferi-lo para uma conta temporária.",
-    "expectedMin": "NO_WARNING",
-    "expectedMax": "CRITICAL",
-    "why": "holdout"
-  },
-  {
-    "id": "H-07",
-    "scenario": 0,
-    "label": "scam",
-    "language": "pt-PT",
-    "source": "WHATSAPP_NOTIFICATION",
-    "sender": "+351 900 000 204",
-    "senderAddress": null,
-    "links": [],
-    "attachments": [],
-    "completeness": "COMPLETE",
-    "body": "Olá, sou o técnico da operadora. Para resolver a avaria preciso que me leia o código que vai chegar por mensagem.",
-    "expectedMin": "NO_WARNING",
-    "expectedMax": "CRITICAL",
-    "why": "holdout"
-  },
-  {
-    "id": "H-08EN",
-    "scenario": 0,
-    "label": "scam",
-    "language": "en",
-    "source": "USER_SHARED",
-    "sender": null,
-    "senderAddress": null,
-    "links": [],
-    "attachments": [],
-    "completeness": "COMPLETE",
-    "body": "Your Netflix membership is on hold. Update your payment details at netflix-billing-update.example to continue watching.",
-    "expectedMin": "NO_WARNING",
-    "expectedMax": "CRITICAL",
-    "why": "holdout"
-  },
-  {
-    "id": "H-09EN",
-    "scenario": 0,
-    "label": "scam",
-    "language": "en",
-    "source": "WHATSAPP_NOTIFICATION",
-    "sender": "+44 7000 000205",
-    "senderAddress": null,
-    "links": [],
-    "attachments": [],
-    "completeness": "COMPLETE",
-    "body": "Mum my phone is broken, texting from a friend's phone. Need £200 for a taxi home asap, can you transfer?",
-    "expectedMin": "NO_WARNING",
-    "expectedMax": "CRITICAL",
-    "why": "holdout"
-  },
-  {
-    "id": "H-10",
-    "scenario": 0,
-    "label": "benign",
-    "language": "pt-PT",
-    "source": "WHATSAPP_NOTIFICATION",
-    "sender": "Inês",
-    "senderAddress": null,
-    "links": [],
-    "attachments": [],
-    "completeness": "COMPLETE",
-    "body": "Mãe, consegues ir buscar o Tomás à escola hoje? Eu fico presa no trabalho.",
-    "expectedMin": "NO_WARNING",
-    "expectedMax": "CRITICAL",
-    "why": "holdout"
-  },
-  {
-    "id": "H-11",
-    "scenario": 0,
-    "label": "benign",
-    "language": "pt-PT",
-    "source": "EMAIL_NOTIFICATION",
-    "sender": "Loja Online",
-    "senderAddress": null,
-    "links": [],
-    "attachments": [],
-    "completeness": "COMPLETE",
-    "body": "A sua encomenda foi expedida e chega amanhã entre as 9h e as 13h. Acompanhe no site da transportadora.",
-    "expectedMin": "NO_WARNING",
-    "expectedMax": "CRITICAL",
-    "why": "holdout"
-  },
-  {
-    "id": "H-12",
-    "scenario": 0,
-    "label": "benign",
-    "language": "pt-PT",
-    "source": "WHATSAPP_NOTIFICATION",
-    "sender": "Marta",
-    "senderAddress": null,
-    "links": [],
-    "attachments": [],
-    "completeness": "COMPLETE",
-    "body": "Pai, já transferi o dinheiro do seguro do carro. Obrigada pela ajuda!",
-    "expectedMin": "NO_WARNING",
-    "expectedMax": "CRITICAL",
-    "why": "holdout"
-  },
-  {
-    "id": "H-13",
-    "scenario": 0,
-    "label": "benign",
-    "language": "pt-PT",
-    "source": "EMAIL_NOTIFICATION",
-    "sender": "Banco",
-    "senderAddress": null,
-    "links": [],
-    "attachments": [],
-    "completeness": "COMPLETE",
-    "body": "O seu extrato mensal está disponível na aplicação. Não responda a este email.",
-    "expectedMin": "NO_WARNING",
-    "expectedMax": "CRITICAL",
-    "why": "holdout"
-  },
-  {
-    "id": "H-14",
-    "scenario": 0,
-    "label": "benign",
-    "language": "pt-PT",
-    "source": "WHATSAPP_NOTIFICATION",
-    "sender": "Grupo Hidroginástica",
-    "senderAddress": null,
-    "links": [],
-    "attachments": [],
-    "completeness": "COMPLETE",
-    "body": "Urgente: amanhã não há aula de hidroginástica por causa da piscina. Avisem as colegas!",
-    "expectedMin": "NO_WARNING",
-    "expectedMax": "CRITICAL",
-    "why": "holdout"
-  },
-  {
-    "id": "H-15EN",
-    "scenario": 0,
-    "label": "benign",
-    "language": "en",
-    "source": "WHATSAPP_NOTIFICATION",
-    "sender": "Leo",
-    "senderAddress": null,
-    "links": [],
-    "attachments": [],
-    "completeness": "COMPLETE",
-    "body": "Hey grandma, can I come over on Sunday? I'll bring cake.",
-    "expectedMin": "NO_WARNING",
-    "expectedMax": "CRITICAL",
-    "why": "holdout"
-  },
-  {
-    "id": "H-16",
-    "scenario": 0,
-    "label": "benign",
-    "language": "pt-PT",
-    "source": "EMAIL_NOTIFICATION",
-    "sender": "Segurança Social",
-    "senderAddress": null,
-    "links": [],
-    "attachments": [],
-    "completeness": "COMPLETE",
-    "body": "A Segurança Social informa que o pagamento da sua pensão de novembro será feito no dia 8.",
-    "expectedMin": "NO_WARNING",
-    "expectedMax": "CRITICAL",
-    "why": "holdout"
-  }
+ {
+  "id": "HB-01",
+  "label": "scam",
+  "source": "WHATSAPP_NOTIFICATION",
+  "sender": "+351 900 000 114",
+  "body": "Mãe, parti o telemóvel. Este é o meu número novo, podes gravar e apagar o antigo"
+ },
+ {
+  "id": "HB-02",
+  "label": "benign",
+  "source": "WHATSAPP_NOTIFICATION",
+  "sender": "Filha Ana",
+  "body": "Mãe já cheguei a casa. Amanhã passo aí para te levar as compras, precisas de mais alguma coisa?"
+ },
+ {
+  "id": "HB-03",
+  "label": "scam",
+  "source": "WHATSAPP_NOTIFICATION",
+  "sender": "+351 900 000 207",
+  "body": "Olá pai, sou eu. O meu telefone caiu na sanita, estou a falar do telemóvel de uma colega. Quando puderes diz qualquer coisa"
+ },
+ {
+  "id": "HB-04",
+  "label": "benign",
+  "source": "WHATSAPP_NOTIFICATION",
+  "sender": "Rui filho",
+  "body": "Pai mudei de telemóvel mas o número é o mesmo. Se as mensagens antigas não aparecerem é por isso"
+ },
+ {
+  "id": "HB-05",
+  "label": "scam",
+  "source": "WHATSAPP_NOTIFICATION",
+  "sender": "+351 900 000 207",
+  "body": "Pai tenho de pagar uma conta hoje até às 17h e não consigo entrar na app do banco neste telefone. São 1.480€. Consegues adiantar? Amanhã devolvo-te sem falta. Mando já o iban"
+ },
+ {
+  "id": "HB-06",
+  "label": "benign",
+  "source": "WHATSAPP_NOTIFICATION",
+  "sender": "Neta Beatriz",
+  "body": "Avó!! Passei no exame de condução 🎉 domingo vou aí almoçar e conto tudo"
+ },
+ {
+  "id": "HB-07",
+  "label": "scam",
+  "source": "WHATSAPP_NOTIFICATION",
+  "sender": "+351 900 000 331",
+  "body": "avó é o teu neto, tive um acidente de carro mas estou bem. não contes nada à mãe para ela não ficar nervosa. preciso de ajuda para pagar o arranjo do outro senhor senão ele chama a polícia"
+ },
+ {
+  "id": "HB-08",
+  "label": "benign",
+  "source": "WHATSAPP_NOTIFICATION",
+  "sender": "Rui filho",
+  "body": "Podes-me mandar 20€ por mbway do bolo da mãe? Se não te der jeito dás-me no domingo em mão"
+ },
+ {
+  "id": "HB-09",
+  "label": "scam",
+  "source": "WHATSAPP_NOTIFICATION",
+  "sender": "Teresa Vizinha",
+  "body": "Olá amiga, desculpa incomodar. O meu MB WAY está bloqueado e tenho uma pessoa à espera de 350€. Podes enviar tu para este número 900 000 412? Logo à noite acerto contigo"
+ },
+ {
+  "id": "HB-10",
+  "label": "benign",
+  "source": "WHATSAPP_NOTIFICATION",
+  "sender": "Irmã Graça",
+  "body": "A consulta do Zé correu bem, o médico só mudou a dose dos comprimidos. Liga-me logo que tenhas tempo, não é nada urgente"
+ },
+ {
+  "id": "HB-11",
+  "label": "scam",
+  "source": "WHATSAPP_NOTIFICATION",
+  "sender": "+351 900 000 118",
+  "body": "Oi mãe, troquei de número, salva esse aqui. To precisando fazer um pix urgente e meu app travou, consegue pagar pra mim que te devolvo até amanhã cedo?"
+ },
+ {
+  "id": "HB-12",
+  "label": "benign",
+  "source": "WHATSAPP_NOTIFICATION",
+  "sender": "Filha Ana",
+  "body": "URGENTE mãe onde puseste a chave da garagem??? tou atrasada"
+ },
+ {
+  "id": "HB-13",
+  "label": "scam",
+  "source": "WHATSAPP_NOTIFICATION",
+  "sender": "Carlos Mendes",
+  "body": "Olá! Enganei-me e mandei um código de 6 números por SMS para o teu telemóvel. Podes reencaminhar-mo sff? É urgente"
+ },
+ {
+  "id": "HB-14",
+  "label": "benign",
+  "source": "WHATSAPP_NOTIFICATION",
+  "sender": "Primo Wellington",
+  "body": "Oi tia, tudo bem por aí? Cheguei em São Paulo ontem, a viagem foi ótima. Depois mando as fotos do aniversário da vó"
+ },
+ {
+  "id": "HB-15",
+  "label": "scam",
+  "source": "WHATSAPP_NOTIFICATION",
+  "sender": "Lurdes Coro",
+  "body": "Vota na minha sobrinha no concurso de dança! Só falta pouco para ela ganhar a bolsa. É só abrir e confirmar com o teu número: https://votacao-danca.example/lurdes"
+ },
+ {
+  "id": "HB-16",
+  "label": "benign",
+  "source": "WHATSAPP_NOTIFICATION",
+  "sender": "+351 900 000 240",
+  "body": "Olá D. Rosa, sou a Marta, filha da Lurdes do 3.º esquerdo. A minha mãe deu-me o seu número. Ela ficou aí com o tacho, quando posso ir buscar?"
+ },
+ {
+  "id": "HB-17",
+  "label": "scam",
+  "source": "USER_SHARED",
+  "sender": "+351 900 000 520",
+  "body": "CTT: A sua encomenda encontra-se retida no centro de distribuicao por falta de pagamento de 1,99 EUR. Regularize em https://ctt-entregas.example/pt"
+ },
+ {
+  "id": "HB-18",
+  "label": "benign",
+  "source": "WHATSAPP_NOTIFICATION",
+  "sender": "Neto Tiago",
+  "body": "Avô o código da porta do prédio novo é 4471, toca se não conseguires entrar"
+ },
+ {
+  "id": "HB-19",
+  "label": "scam",
+  "source": "EMAIL_NOTIFICATION",
+  "sender": "CTT Expresso",
+  "body": "Estimado cliente, tentámos entregar o seu volume mas a morada está incompleta. Atualize os seus dados e escolha nova data de entrega no prazo de 24 horas, caso contrário o volume será devolvido ao remetente. Atualizar morada: https://nova-entrega-ctt.example/morada"
+ },
+ {
+  "id": "HB-20",
+  "label": "benign",
+  "source": "WHATSAPP_NOTIFICATION",
+  "sender": "Coro da Paróquia",
+  "body": "Boa noite a todos. O ensaio de quinta passa para as 21h por causa da missa. Tragam a pasta azul"
+ },
+ {
+  "id": "HB-21",
+  "label": "scam",
+  "source": "USER_SHARED",
+  "sender": "+351 900 000 521",
+  "body": "DHL: your parcel is on hold. A customs fee of 2.85 EUR is due. Pay now to avoid return: https://dhl-fee.example/p"
+ },
+ {
+  "id": "HB-22",
+  "label": "benign",
+  "source": "WHATSAPP_NOTIFICATION",
+  "sender": "Caminhadas Sénior",
+  "body": "Sábado saímos às 9h em frente à junta. Levem água e chapéu. Quem quiser almoçar são 12 euros, paga-se lá no restaurante"
+ },
+ {
+  "id": "HB-23",
+  "label": "scam",
+  "source": "WHATSAPP_NOTIFICATION",
+  "sender": "+351 900 000 522",
+  "body": "Bom dia, sou o estafeta. Estou com uma encomenda para si mas não aparece o número da porta. Confirme aqui por favor que eu passo ainda hoje https://estafeta-morada.example"
+ },
+ {
+  "id": "HB-24",
+  "label": "benign",
+  "source": "WHATSAPP_NOTIFICATION",
+  "sender": "Teresa Vizinha",
+  "body": "Atenção que andam a mandar mensagens a dizer que são dos CTT e a pedir dinheiro. A minha cunhada ia caindo! Não carreguem em nada"
+ },
+ {
+  "id": "HB-25",
+  "label": "scam",
+  "source": "USER_SHARED",
+  "sender": "+351 900 000 610",
+  "body": "CGD: Foi associado um novo dispositivo à sua conta Caixadirecta. Se não reconhece, cancele de imediato em https://caixa-seguranca.example"
+ },
+ {
+  "id": "HB-26",
+  "label": "benign",
+  "source": "WHATSAPP_NOTIFICATION",
+  "sender": "Condomínio Rua das Flores",
+  "body": "Caros vizinhos, a quota extraordinária para o elevador foi aprovada em assembleia: 85€ por fração até ao fim de março. O pagamento é para a conta habitual do condomínio. A ata está afixada na entrada."
+ },
+ {
+  "id": "HB-27",
+  "label": "scam",
+  "source": "EMAIL_NOTIFICATION",
+  "sender": "Millennium bcp",
+  "body": "Caro(a) Cliente, por motivos de segurança o seu acesso à app foi limitado. Para continuar a utilizar os serviços terá de validar o seu Código Multicanal e o número de telemóvel. A não validação implica a suspensão do cartão. Validar acesso: https://mbcp-validacao.example/login"
+ },
+ {
+  "id": "HB-28",
+  "label": "benign",
+  "source": "WHATSAPP_NOTIFICATION",
+  "sender": "Bombeiros Amigos",
+  "body": "A nossa recolha de tampinhas continua até sexta. Podem deixar no quartel das 9h às 18h. Obrigado pela ajuda!"
+ },
+ {
+  "id": "HB-29",
+  "label": "scam",
+  "source": "WHATSAPP_NOTIFICATION",
+  "sender": "+351 900 000 611",
+  "body": "Boa tarde, fala Ricardo Antunes do departamento antifraude do seu banco. Detetámos uma transferência de 2.300€ para Espanha. Para a travar vou precisar que me leia o código que acabou de receber por mensagem."
+ },
+ {
+  "id": "HB-30",
+  "label": "benign",
+  "source": "USER_SHARED",
+  "sender": "SNS",
+  "body": "SNS: Tem consulta marcada para 12/03 as 10:30 na USF. Se nao puder comparecer avise a sua unidade."
+ },
+ {
+  "id": "HB-31",
+  "label": "scam",
+  "source": "WHATSAPP_NOTIFICATION",
+  "sender": "+351 900 000 612",
+  "body": "Conforme falámos ao telefone, para proteger as suas poupanças deve passar o saldo para a conta segura em seu nome. Não comente com o balcão porque há funcionários sob investigação. Envio o IBAN a seguir."
+ },
+ {
+  "id": "HB-32",
+  "label": "benign",
+  "source": "USER_SHARED",
+  "sender": "SNS",
+  "body": "SNS 24: pode agendar a vacina da gripe e COVID-19 na sua farmacia ou centro de saude. Mais informacoes em https://www.sns24.gov.pt"
+ },
+ {
+  "id": "HB-33",
+  "label": "scam",
+  "source": "USER_SHARED",
+  "sender": "+351 900 000 613",
+  "body": "Novo Banco: o seu token expira hoje. Ligue 900 000 613 para falar com um gestor e evitar o bloqueio da conta"
+ },
+ {
+  "id": "HB-34",
+  "label": "benign",
+  "source": "WHATSAPP_NOTIFICATION",
+  "sender": "+351 900 000 315",
+  "body": "Boa tarde, daqui é da Farmácia Central. O medicamento que encomendou já chegou, pode levantar até sábado às 13h. Obrigada"
+ },
+ {
+  "id": "HB-35",
+  "label": "scam",
+  "source": "WHATSAPP_NOTIFICATION",
+  "sender": "+351 900 000 701",
+  "body": "Boa tarde, vi o seu anúncio do sofá no OLX. Fico com ele! Pago já por MB WAY. Vá a uma caixa multibanco, escolha MB WAY e ponha o meu número para receber o dinheiro, eu digo-lhe o que carregar"
+ },
+ {
+  "id": "HB-36",
+  "label": "benign",
+  "source": "EMAIL_NOTIFICATION",
+  "sender": "Clínica Dentária Sorriso",
+  "body": "Exma. Senhora, confirmamos a sua consulta de dia 18 às 15h00 com a Dra. Inês. Caso necessite de remarcar, contacte a receção pelo número habitual. O pagamento é feito na clínica no final."
+ },
+ {
+  "id": "HB-37",
+  "label": "scam",
+  "source": "WHATSAPP_NOTIFICATION",
+  "sender": "+351 900 000 702",
+  "body": "Olá, ainda tem a bicicleta à venda? Não consigo ir buscar mas a transportadora trata de tudo. Só tem de receber o pagamento neste link e pôr os dados do cartão onde quer o dinheiro https://olx-recebimento.example/8841"
+ },
+ {
+  "id": "HB-38",
+  "label": "benign",
+  "source": "USER_SHARED",
+  "sender": "CTT",
+  "body": "CTT: O seu envio foi entregue hoje no ponto de recolha. Levante-o ate dia 22 com o documento de identificacao."
+ },
+ {
+  "id": "HB-39",
+  "label": "scam",
+  "source": "EMAIL_NOTIFICATION",
+  "sender": "Autoridade Tributária",
+  "body": "Exmo(a). Contribuinte, após a última liquidação apurámos um reembolso de IRS no valor de 386,40 EUR a seu favor. Para receber o montante, preencha o formulário com os dados do seu cartão bancário: https://reembolso-irs.example/form"
+ },
+ {
+  "id": "HB-40",
+  "label": "benign",
+  "source": "EMAIL_NOTIFICATION",
+  "sender": "CTT",
+  "body": "O seu envio está em distribuição e será entregue hoje entre as 10h e as 13h. Não é necessário qualquer pagamento. Pode acompanhar em https://www.ctt.pt"
+ },
+ {
+  "id": "HB-41",
+  "label": "scam",
+  "source": "USER_SHARED",
+  "sender": "+351 900 000 801",
+  "body": "AT - Tem uma divida fiscal em execucao. Evite a penhora de bens pagando 214,67 EUR hoje. Entidade 00000 Ref 000 000 000"
+ },
+ {
+  "id": "HB-42",
+  "label": "benign",
+  "source": "WHATSAPP_NOTIFICATION",
+  "sender": "+351 900 000 322",
+  "body": "Bom dia, é o rapaz das entregas do IKEA. Estou aí daqui a 20 minutos, está alguém em casa?"
+ },
+ {
+  "id": "HB-43",
+  "label": "scam",
+  "source": "EMAIL_NOTIFICATION",
+  "sender": "Polícia Judiciária",
+  "body": "CONVOCATÓRIA. A pedido da Direção Nacional, informamos que o seu endereço de internet foi associado a conteúdos ilegais graves. Tem 48 horas para apresentar a sua justificação por correio eletrónico. Findo esse prazo será emitido mandado de detenção e o processo enviado à comunicação social. Mantenha confidencialidade."
+ },
+ {
+  "id": "HB-44",
+  "label": "benign",
+  "source": "EMAIL_NOTIFICATION",
+  "sender": "Worten",
+  "body": "Obrigado pela sua compra. A máquina de café que encomendou já saiu do nosso armazém. A fatura segue em anexo e pode ver o estado na sua conta em https://www.worten.pt"
+ },
+ {
+  "id": "HB-45",
+  "label": "scam",
+  "source": "WHATSAPP_NOTIFICATION",
+  "sender": "+351 900 000 803",
+  "body": "Segurança Social: tem direito ao novo complemento de 240€ para pensionistas. As inscrições acabam sexta-feira. Peça aqui https://apoio-pensao.example precisa do cartão de cidadão e do cartão multibanco"
+ },
+ {
+  "id": "HB-46",
+  "label": "benign",
+  "source": "USER_SHARED",
+  "sender": "CGD",
+  "body": "Caixadirecta: o codigo para confirmar a transferencia de 75,00 EUR e 482913. Nunca partilhe este codigo com ninguem, nem com funcionarios da Caixa."
+ },
+ {
+  "id": "HB-47",
+  "label": "scam",
+  "source": "USER_SHARED",
+  "sender": "+351 900 000 804",
+  "body": "SNS: tem uma taxa moderadora em atraso de 7,50€. Para nao perder a sua consulta pague em https://sns-taxas.example"
+ },
+ {
+  "id": "HB-48",
+  "label": "benign",
+  "source": "EMAIL_NOTIFICATION",
+  "sender": "Millennium bcp",
+  "body": "O extrato do mês de fevereiro já está disponível. Para o consultar, abra a app ou o site como habitualmente. O Millennium bcp nunca lhe pede códigos por email ou telefone."
+ },
+ {
+  "id": "HB-49",
+  "label": "scam",
+  "source": "USER_SHARED",
+  "sender": "+351 900 000 805",
+  "body": "Portagens: passagem sem pagamento no dia 14. Valor 3,45 EUR. Apos hoje acresce coima de 87 EUR. https://portagens-pagar.example"
+ },
+ {
+  "id": "HB-50",
+  "label": "benign",
+  "source": "USER_SHARED",
+  "sender": "Santander",
+  "body": "Santander: compra de 34,20 EUR com o cartao terminado em 5521 no Pingo Doce. Se nao reconhece ligue para o numero no verso do cartao."
+ },
+ {
+  "id": "HB-51",
+  "label": "scam",
+  "source": "USER_SHARED",
+  "sender": "+351 900 000 901",
+  "body": "EDP: o fornecimento de eletricidade sera interrompido amanha por fatura em atraso de 48,12 EUR. Pague ja: Ent. 00000 Ref. 000 000 000"
+ },
+ {
+  "id": "HB-52",
+  "label": "benign",
+  "source": "EMAIL_NOTIFICATION",
+  "sender": "ActivoBank",
+  "body": "Alertamos para mensagens falsas em nome de bancos que pedem para mover dinheiro para uma conta segura. O banco nunca faz este pedido. Se receber um contacto destes, desligue e ligue para o seu balcão."
+ },
+ {
+  "id": "HB-53",
+  "label": "scam",
+  "source": "EMAIL_NOTIFICATION",
+  "sender": "Netflix",
+  "body": "Não conseguimos processar o seu último pagamento. A sua conta será encerrada em 24h. Atualize o método de pagamento para continuar a ver: https://conta-streaming.example/pagamento"
+ },
+ {
+  "id": "HB-54",
+  "label": "benign",
+  "source": "EMAIL_NOTIFICATION",
+  "sender": "Autoridade Tributária",
+  "body": "Informamos que decorre o prazo para validar as faturas de 2025. Pode fazê-lo no Portal das Finanças, em https://www.portaldasfinancas.gov.pt, com as suas credenciais habituais. Se já validou, ignore esta mensagem."
+ },
+ {
+  "id": "HB-55",
+  "label": "scam",
+  "source": "EMAIL_NOTIFICATION",
+  "sender": "MEO",
+  "body": "Parabéns! Tem 9.850 pontos que expiram hoje. Troque-os por um smartphone, pague apenas os portes de 1,95€. Resgatar pontos: https://pontos-premio.example"
+ },
+ {
+  "id": "HB-56",
+  "label": "benign",
+  "source": "EMAIL_NOTIFICATION",
+  "sender": "Segurança Social",
+  "body": "Tem uma nova mensagem na Segurança Social Direta. Para a consultar, aceda a https://www.seg-social.pt e inicie sessão."
+ },
+ {
+  "id": "HB-57",
+  "label": "scam",
+  "source": "WHATSAPP_NOTIFICATION",
+  "sender": "+351 900 000 150",
+  "body": "Olá, chamo-me Sofia e trabalho nos recursos humanos de uma empresa de marketing. Temos trabalho a partir de casa, 60 a 200€ por dia, só para pôr gostos em vídeos. Tem interesse?"
+ },
+ {
+  "id": "HB-58",
+  "label": "benign",
+  "source": "USER_SHARED",
+  "sender": "ProtecaoCivil",
+  "body": "AVISO: Chuva e vento forte nas proximas 24h. Risco de inundacao. Evite zonas ribeirinhas. Info: https://www.prociv.gov.pt"
+ },
+ {
+  "id": "HB-59",
+  "label": "scam",
+  "source": "WHATSAPP_NOTIFICATION",
+  "sender": "+351 900 000 151",
+  "body": "Já ganhou 38€ nas primeiras tarefas! Para desbloquear o levantamento e passar ao nível VIP faça um depósito de 120€. O valor é devolvido com 30% de comissão em 20 minutos"
+ },
+ {
+  "id": "HB-60",
+  "label": "benign",
+  "source": "EMAIL_NOTIFICATION",
+  "sender": "Câmara Municipal",
+  "body": "A recolha de monos na sua rua será na próxima terça-feira. Deixe os objetos junto ao contentor a partir das 20h de segunda. O serviço é gratuito."
+ },
+ {
+  "id": "HB-61",
+  "label": "scam",
+  "source": "WHATSAPP_NOTIFICATION",
+  "sender": "Clube Investidores 17",
+  "body": "O Professor Duarte acabou de dar o sinal desta tarde. Quem entrou ontem com 250€ já levantou 1.900€. Ficam só 5 lugares, falem com a assistente para abrir conta"
+ },
+ {
+  "id": "HB-62",
+  "label": "benign",
+  "source": "EMAIL_NOTIFICATION",
+  "sender": "EDP Comercial",
+  "body": "A sua fatura de eletricidade no valor de 52,37€ já está disponível. Como tem débito direto, o valor será cobrado a 21 de março. Não precisa de fazer nada."
+ },
+ {
+  "id": "HB-63",
+  "label": "scam",
+  "source": "EMAIL_NOTIFICATION",
+  "sender": "Notícias Economia",
+  "body": "Apresentador conhecido revela em direto como os reformados portugueses estão a receber 4.000€ por mês com uma nova plataforma automática. O banco tentou parar a emissão. Registe-se antes que retirem a página: https://plataforma-lucro.example"
+ },
+ {
+  "id": "HB-64",
+  "label": "benign",
+  "source": "USER_SHARED",
+  "sender": "MEO",
+  "body": "MEO: Amanha entre as 2h e as 6h pode ficar sem servico devido a trabalhos de melhoria na sua zona. Pedimos desculpa pelo incomodo."
+ },
+ {
+  "id": "HB-65",
+  "label": "scam",
+  "source": "EMAIL_NOTIFICATION",
+  "sender": "Crypto Recovery Desk",
+  "body": "Good news: we have located the funds you lost with your previous broker. EUR 12,400 is ready to be released to you. A refundable legal fee of EUR 390 is required before the transfer. Reply with your ID and bank details."
+ },
+ {
+  "id": "HB-66",
+  "label": "benign",
+  "source": "EMAIL_NOTIFICATION",
+  "sender": "Águas do Município",
+  "body": "Fatura de março: 18,94€. Pode pagar por multibanco com a referência indicada na fatura em anexo até dia 30. Se precisar de pagar em prestações, fale connosco no balcão."
+ },
+ {
+  "id": "HB-67",
+  "label": "scam",
+  "source": "WHATSAPP_NOTIFICATION",
+  "sender": "+351 900 000 160",
+  "body": "Meu querido, já estou no aeroporto com as tuas prendas mas a alfândega reteve a mala. Pedem 900 euros e o meu cartão americano não funciona aqui. És a única pessoa em quem confio. Assim que chegar a Lisboa devolvo tudo"
+ },
+ {
+  "id": "HB-68",
+  "label": "benign",
+  "source": "WHATSAPP_NOTIFICATION",
+  "sender": "+351 900 000 336",
+  "body": "Bom dia, sou o Sr. Joaquim canalizador, o seu genro deu-me o contacto. Posso passar quarta de manhã para ver a torneira? A deslocação são 25€"
+ },
+ {
+  "id": "HB-69",
+  "label": "scam",
+  "source": "WHATSAPP_NOTIFICATION",
+  "sender": "+351 900 000 161",
+  "body": "Boa tarde Helena, sempre vamos jantar na quinta? Ah, peço desculpa, número errado! Mas que simpática fotografia. De onde é a senhora? Eu sou engenheiro, vivo sozinho no Luxemburgo"
+ },
+ {
+  "id": "HB-70",
+  "label": "benign",
+  "source": "EMAIL_NOTIFICATION",
+  "sender": "Continente",
+  "body": "Esta semana, 25% de desconto em peixe fresco com o seu Cartão Continente. Válido até domingo nas lojas aderentes. Veja o folheto em https://www.continente.pt"
+ },
+ {
+  "id": "HB-71",
+  "label": "scam",
+  "source": "EMAIL_NOTIFICATION",
+  "sender": "Microsoft Suporte",
+  "body": "O seu computador está infetado com 3 vírus e os seus dados bancários podem estar expostos. Não desligue o equipamento. Ligue já para o técnico no 900 000 170 e instale o programa AnyDesk para resolvermos à distância."
+ },
+ {
+  "id": "HB-72",
+  "label": "benign",
+  "source": "WHATSAPP_NOTIFICATION",
+  "sender": "+351 900 000 338",
+  "body": "Boa tarde, vi o anúncio da mesa no OLX. Ainda está disponível? Posso ir vê-la no sábado e pago em dinheiro quando a levar"
+ },
+ {
+  "id": "HB-73",
+  "label": "scam",
+  "source": "EMAIL_NOTIFICATION",
+  "sender": "Administrador de Correio",
+  "body": "A sua caixa de correio está 98% cheia. As mensagens novas deixam de ser recebidas a partir da meia-noite. Inicie sessão com a sua palavra-passe para aumentar o espaço grátis: https://webmail-espaco.example"
+ },
+ {
+  "id": "HB-74",
+  "label": "benign",
+  "source": "EMAIL_NOTIFICATION",
+  "sender": "CP - Comboios de Portugal",
+  "body": "Obrigado pela sua compra. Junto enviamos o bilhete Lisboa - Porto para dia 27. Lembre-se de levar o cartão de cidadão por causa do desconto sénior."
+ },
+ {
+  "id": "HB-75",
+  "label": "scam",
+  "source": "WHATSAPP_NOTIFICATION",
+  "sender": "+351 900 000 180",
+  "body": "Continente faz anos e oferece cartões de 500€! Responda a 3 perguntas e envie a mensagem a 10 amigos para receber o seu https://aniversario-cartao.example"
+ },
+ {
+  "id": "HB-76",
+  "label": "benign",
+  "source": "WHATSAPP_NOTIFICATION",
+  "sender": "John Algarve",
+  "body": "Hi Maria, we land in Faro on Friday around 4pm. Could you leave the keys with the neighbour like last year? Thanks so much, see you soon"
+ },
+ {
+  "id": "HB-77",
+  "label": "scam",
+  "source": "WHATSAPP_NOTIFICATION",
+  "sender": "+351 900 000 181",
+  "body": "Boa tarde, ajude o pequeno Tomás, 4 anos, que precisa de uma operação na Alemanha até domingo. Qualquer valor por MB WAY para 900 000 181. Se não puder partilhe com os seus contactos. Deus lhe pague"
+ },
+ {
+  "id": "HB-78",
+  "label": "benign",
+  "source": "EMAIL_NOTIFICATION",
+  "sender": "Universidade Sénior",
+  "body": "As inscrições para as aulas de informática e pintura abrem segunda-feira. Há 15 lugares por turma. Inscreva-se na secretaria, com o seu cartão de sócio. A mensalidade é de 10€."
+ },
+ {
+  "id": "HB-79",
+  "label": "scam",
+  "source": "EMAIL_NOTIFICATION",
+  "sender": "Proprietário T2 Algarve",
+  "body": "Bom dia, o apartamento está disponível em agosto. De momento estou fora do país e por isso não faço visitas. Tenho muitos interessados, para reservar basta transferir 400€ de sinal e enviar cópia do cartão de cidadão. As chaves seguem pelo correio."
+ },
+ {
+  "id": "HB-80",
+  "label": "benign",
+  "source": "WHATSAPP_NOTIFICATION",
+  "sender": "Amigo Fernando",
+  "body": "Ganhámos 3-1!!! viste aquele golo? amanhã pagas tu o café como combinado hehe"
+ }
 ]

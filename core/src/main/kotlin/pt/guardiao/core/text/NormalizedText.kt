@@ -26,11 +26,30 @@ class NormalizedText private constructor(val original: String, val folded: Strin
         const val MAX_LENGTH = 8_000
 
         fun of(raw: String): NormalizedText {
-            val bounded = if (raw.length > MAX_LENGTH) raw.substring(0, MAX_LENGTH) else raw
+            val bounded = undisguise(if (raw.length > MAX_LENGTH) raw.substring(0, MAX_LENGTH) else raw)
             val folded = StringBuilder(bounded.length)
             for (ch in bounded) folded.append(fold(ch))
-            return NormalizedText(bounded, folded.toString())
+            return NormalizedText(bounded, unleet(folded))
         }
+
+        private val INVISIBLE = Regex("""\p{Cf}""")
+        private val SPACED_LETTERS = Regex("""(?<![\p{L}\d])\p{L}([ ._-])\p{L}(?:\1\p{L}){2,}(?![\p{L}\d])""")
+
+        /** Undoes tricks that hide words from filters: styled or invisible characters, "c ó d i g o", "hxxps", "[.]". */
+        private fun undisguise(text: String): String = Normalizer.normalize(text, Normalizer.Form.NFKC)
+            .replace(INVISIBLE, "")
+            .replace(SPACED_LETTERS) { m -> m.value.filter { it.isLetter() } }
+            .replace(Regex("(?i)hxxp"), "http").replace("[.]", ".")
+
+        /** "enc0menda" to "encomenda": only between two letters, so amounts and codes are untouched. */
+        private fun unleet(folded: CharSequence): String = buildString(folded.length) {
+            folded.forEachIndexed { i, ch ->
+                val inWord = i > 0 && i < folded.length - 1 && folded[i - 1].isLetter() && folded[i + 1].isLetter()
+                append(if (inWord) LEET[ch] ?: ch else ch)
+            }
+        }
+
+        private val LEET = mapOf('0' to 'o', '1' to 'i', '3' to 'e', '@' to 'a')
 
         /** Folds a whole string, for short metadata such as sender names. */
         fun fold(text: String): String = buildString(text.length) { for (ch in text) append(fold(ch)) }

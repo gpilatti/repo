@@ -13,7 +13,7 @@ import java.security.SecureRandom
  * - the original WhatsApp or email notification is opened (the person is about
  *   to read the suspicious message): once per warning.
  *
- * Reminders stop when the person opens the warning, or after [ttlMillis].
+ * Reminders stop for a warning when the person opens it, or after [ttlMillis].
  *
  * Memory only. The original notification is identified by a salted SHA-256 of
  * its system key (which can contain a phone number), never by the key itself.
@@ -26,7 +26,7 @@ class AlertReminders(
     private val clock: () -> Long = System::currentTimeMillis,
 ) {
     class Pending internal constructor(
-        val payload: AlertPayload,
+        val record: AlertRecord,
         internal val sourceFingerprint: String?,
         internal val createdAt: Long,
     ) {
@@ -35,8 +35,9 @@ class AlertReminders(
         internal var unlockReminders = 0
         internal var openReminderUsed = false
         internal var lastShownAt = createdAt
+        internal var acknowledged = false
 
-        override fun toString() = "Pending(level=${payload.level}, unlockReminders=$unlockReminders)"
+        override fun toString() = "Pending(level=${record.payload.level}, unlockReminders=$unlockReminders)"
     }
 
     private val salt = ByteArray(16).also { SecureRandom().nextBytes(it) }
@@ -44,9 +45,9 @@ class AlertReminders(
 
     /** Starts tracking a warning that has just been shown. */
     @Synchronized
-    fun track(payload: AlertPayload, sourceKey: String?): Pending {
+    fun track(record: AlertRecord, sourceKey: String?): Pending {
         expire()
-        val entry = Pending(payload, sourceKey?.let { fingerprint(it) }, clock())
+        val entry = Pending(record, sourceKey?.let { fingerprint(it) }, clock())
         pending.addLast(entry)
         while (pending.size > maxPending) pending.removeFirst()
         return entry
@@ -57,7 +58,7 @@ class AlertReminders(
     fun onDeviceUnlocked(): List<Pending> {
         expire()
         val now = clock()
-        return pending.filter { it.unlockReminders < maxUnlockReminders && now - it.lastShownAt >= minIntervalMillis }
+        return pending.filter { !it.acknowledged && it.unlockReminders < maxUnlockReminders && now - it.lastShownAt >= minIntervalMillis }
             .onEach {
                 it.unlockReminders++
                 it.lastShownAt = now
@@ -69,18 +70,28 @@ class AlertReminders(
     fun onSourceOpened(sourceKey: String): Pending? {
         expire()
         val key = fingerprint(sourceKey)
-        val entry = pending.lastOrNull { it.sourceFingerprint == key && !it.openReminderUsed } ?: return null
+        val entry = pending.lastOrNull { it.sourceFingerprint == key && !it.acknowledged && !it.openReminderUsed } ?: return null
         entry.openReminderUsed = true
         entry.lastShownAt = clock()
         return entry
     }
 
-    /** The person opened a warning: stop all reminders. */
+    /** The person opened this warning: stop its reminders. The others continue. */
     @Synchronized
-    fun acknowledgeAll() = pending.clear()
+    fun acknowledge(record: AlertRecord) {
+        pending.filter { it.record.atMillis == record.atMillis }.forEach { it.acknowledged = true }
+    }
+
+    /** True if this conversation already produced a warning recently, opened or not. */
+    @Synchronized
+    fun alreadyWarned(sourceKey: String): Boolean {
+        expire()
+        val key = fingerprint(sourceKey)
+        return pending.any { it.sourceFingerprint == key }
+    }
 
     @Synchronized
-    fun pendingCount() = pending.size
+    fun pendingCount() = pending.count { !it.acknowledged }
 
     private fun expire() {
         val now = clock()

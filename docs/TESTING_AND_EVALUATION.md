@@ -8,6 +8,8 @@
 | App unit tests, lint, debug APK | `./gradlew :app:testDebugUnitTest :app:lintDebug :app:assembleDebug` | JDK 17 and the Android SDK (`ANDROID_HOME`) |
 | Everything, automatically | Push to GitHub; see `.github/workflows/android.yml` | Nothing locally |
 
+`:app:testDebugUnitTest` also writes a picture of every screen to `app/build/reports/screens/`.
+
 Reports after `:core:test`:
 
 - `core/build/reports/evaluation.md`: metrics on the tuning corpus.
@@ -28,15 +30,23 @@ In GitHub Actions, both evaluation reports appear in the run summary, and the de
 | Privacy | `PrivacyTest` | `toString` redaction; logger receives codes only; alert payload has no content; malformed payloads rejected; explanations contain no message text; no logging or network calls in engine code |
 | Ingestion and alerts | `AlertAndIngestionTest` | de-duplication and its bounds; alert threshold; unsupported apps ignored; group summaries ignored; newest message used; hidden previews marked redacted; email previews marked truncated; shared text bounded |
 | Explanations | `ExplanationTest` | every signal and action has text in pt-PT and English; texts are short; no promise of safety; never tells the user to call a number from the message |
-| Scenarios | `ScenarioTest` | 57 labelled cases must land in their expected range with expected signals |
-| App manifest and text | `ManifestPolicyTest` (app) | no internet permission; no SMS, contacts, accessibility or other broad permissions; backups disabled; no "totally protected" wording; no logging in app code |
+| Scenarios | `ScenarioTest` | all labelled cases must land in their expected range with expected signals |
+| Warning list | `AlertHistoryTest` | survives a restart, 30-day limit, 50 entries, damaged data, no message text; scams told in pieces; contacts' messages never joined |
+| Everyday tasks | `EverydayTasksTest` (app) | the real app on a simulated phone: setup never claims success without the permission; one-tap check of a copied message; pressing without copying; turning the phone; wrong phone number; "no signs" is never "safe"; crafted intents |
+| Message to warning | `IncomingMessageTest` (app) | the real listener with WhatsApp-style notifications: sender shown, neutral lock screen, large warning on opening, reminder without the permission, one warning per story, silence for everyday messages |
+| Comfort | `ScreenComfortTest` (app) | 15 screens in 5 setups (normal, 200% text, small phone, dark, full height): targets of at least 56dp, every button named, no cut text, no words split across lines, text of at least 18sp |
+| App manifest and text | `ManifestPolicyTest` (app) | no internet permission; no SMS, contacts, accessibility or other broad permissions; no drawing over other apps; backups disabled; no "totally protected" wording; no logging in app code |
 
-Total: 75 engine tests plus 5 app tests.
+Total: 87 engine tests plus 26 app tests.
+
+### Simulated walk-through
+
+Six invented Portuguese personas aged 69 to 83 (`.claude/agents/utilizadores-senior.md`) walked through the pictures. It found 1 blocking and 9 serious problems; the texts, order of buttons and settings screen were changed because of it. **It is a simulation by a language model.** It finds obvious problems but says nothing about how real people behave.
 
 ## Not tested yet
 
-- **On a real phone**: the notification listener with real WhatsApp and email notifications; Android 15 OTP redaction; battery managers; the onboarding flow; screen readers (TalkBack); large font settings. These need a device or emulator. The GitHub workflow builds the APK but does not run an emulator.
-- **UI tests**: no Compose UI or instrumentation tests yet. Accessibility semantics (headings, live regions, text labels with every icon) are implemented but not verified with TalkBack.
+- **On a real phone**: everything above runs on Robolectric, a simulated Android. Real WhatsApp and email notifications, the large warning opening by itself, Android 15 OTP redaction, battery managers, the manufacturer's settings pages and TalkBack still need a real device.
+- **With real older adults.**
 - **A real crash** with the privacy-safe `toString` in place.
 
 ## Decision policy
@@ -53,45 +63,35 @@ The policy rules are listed, with identifiers, in `core/src/main/kotlin/pt/guard
 
 Positive means "an automatic alert would be shown" (HIGH or CRITICAL). **All data is synthetic.** These numbers say nothing about real-world performance.
 
-### Tuning corpus (57 cases, rules were adjusted using these)
+### Tuning corpus (rules were adjusted using these)
 
 | | Count |
 |---|---|
-| Scam cases | 40 |
-| Benign controls | 14 |
-| Ambiguous (excluded from metrics) | 3 |
-| True positives | 37 |
-| False negatives | 3 (S03-02, D-05, D-07, all by design rated CAUTION) |
+| Scam cases | 136 |
+| Benign controls | 91 |
+| True positives | 130 |
+| False negatives | 6 (S03-02, D-05, D-07, E-28, H-01, H-08EN, all shown as "Merece atenção") |
 | False positives | 0 |
 
-Precision 1.00, recall 0.93, false-positive rate 0.00.
+Precision 1.00, recall 0.96, false-positive rate 0.00. Ambiguous cases are excluded.
 
-These numbers are inflated: the rules were written and adjusted while looking at these cases. The test suite enforces them only as a guard against regressions (no benign control may alert; recall may not drop below 0.90).
+The 160 new cases come from the agents in `.claude/agents/`: 45 social engineering and 45 technical scams, 70 everyday messages. Before the rules were extended, the same engine alerted on 14 of the 87 new scams labelled as such and gave 8 false alarms on the 70 everyday messages. It now alerts on 86 and gives none.
 
-### Holdout corpus (16 cases, written after tuning and not used to adjust rules)
+These numbers are inflated: the rules were written and adjusted while looking at these cases. The test suite enforces them only as a guard against regressions.
 
-| | Count |
-|---|---|
-| Scam cases | 9 |
-| Benign controls | 7 |
-| True positives | 3 |
-| False negatives | 6 |
-| False positives | 0 |
+### Holdout corpus (80 cases, written by a separate agent, texts not read by the rule writer)
 
-**Recall 0.33**, false-positive rate 0.00.
-
-Missed cases, and why:
-
-| Case | Pattern | Why it was missed |
+| | Rules before | Rules now |
 |---|---|---|
-| H-01 | New number, "preciso de um favor" | Wording "este número é o meu novo" not covered |
-| H-02 | Grandchild asks to pay a bill today | "pagues uma fatura" not covered as a money request |
-| H-05 | Job scam (paid likes) | No rule for task or job scams |
-| H-07 | Fake operator technician asks to read out a code | Verb "leia" not covered |
-| H-08 | Netflix lookalike link without `https://` | Bare-domain extraction does not recognise the reserved `.example` ending used in the fixture; a real `.com` would have been caught. Partly a fixture artefact |
-| H-09 | English "Mum my phone is broken… can you transfer" | Rated CAUTION; "can you transfer" without an object not covered |
+| Scams caught (of 40) | 9 | 19 |
+| **Recall** | **0.23** | **0.48** |
+| Everyday messages with an alert (of 40) | 1 | 0 |
 
-**Interpretation**: phrase rules are precise but brittle. They catch the wording they were written for and miss paraphrases. This is the main technical risk of the product and the strongest argument for adding a semantic layer (an on-device model). It also shows that the false-positive side is in good shape on synthetic data.
+Six more scams are shown as "Merece atenção" when the person checks the message, without an automatic alert.
+
+**Interpretation**: the extended rules double the recall on unseen wording and add no false alarm, but the app still misses about half. Phrase rules catch the wording they were written for. A semantic model on the phone is the next real step.
+
+Limits of this holdout: the same kind of language model wrote both corpora, so real scams may be harder or easier. The total was looked at a few times while the rules were being extended (never the texts), so it is slightly optimistic. The first 16-case holdout was retired to the tuning corpus (`s15_retired_holdout.json`).
 
 Rule for the holdout: if a rule is changed because of a holdout case, that case moves to the tuning corpus and a new holdout case is written.
 

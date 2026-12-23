@@ -1,6 +1,6 @@
 package pt.guardiao.app.ui
 
-import pt.guardiao.core.alert.AlertPayload
+import pt.guardiao.core.alert.AlertRecord
 import pt.guardiao.core.explain.Explanation
 import pt.guardiao.core.explain.ExplanationCatalog
 import pt.guardiao.core.explain.ExplanationGenerator
@@ -13,7 +13,8 @@ class ResultModel(
     val explanation: Explanation,
     /** Excerpts from the message, only for checks the user started in the app. */
     val evidence: List<String>,
-    val fromAlert: Boolean,
+    /** Set when this came from the warning list: says which message it is about. */
+    val record: AlertRecord? = null,
 ) {
     companion object {
         fun fromAssessment(a: RiskAssessment, catalog: ExplanationCatalog) = ResultModel(
@@ -21,14 +22,16 @@ class ResultModel(
             explanation = ExplanationGenerator(catalog).explain(a),
             evidence = if (a.level == RiskLevel.NO_WARNING) emptyList() else
                 a.findings.flatMap { it.evidence }.map { it.excerpt }.distinct().take(3),
-            fromAlert = false,
         )
 
-        fun fromAlert(p: AlertPayload, catalog: ExplanationCatalog) = ResultModel(
-            level = p.level,
-            explanation = ExplanationGenerator(catalog).explain(p.level, p.confidence, p.signals, p.actions, p.limitations),
-            evidence = emptyList(),
-            fromAlert = true,
-        )
+        fun fromAlert(record: AlertRecord, catalog: ExplanationCatalog): ResultModel {
+            val p = record.payload
+            return ResultModel(
+                level = p.level,
+                explanation = ExplanationGenerator(catalog).explain(p.level, p.confidence, p.signals, p.actions, p.limitations),
+                evidence = emptyList(),
+                record = record,
+            )
+        }
     }
 }

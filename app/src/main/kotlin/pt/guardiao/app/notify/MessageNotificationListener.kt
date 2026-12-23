@@ -14,6 +14,7 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import pt.guardiao.app.GuardiaoApp
 import pt.guardiao.core.alert.AlertPayload
@@ -28,11 +29,12 @@ import pt.guardiao.core.ingest.SupportedApps
  * settings. For each one:
  * 1. ignore it unless it comes from a supported app (checked before reading content);
  * 2. copy the visible text into memory, analyse it on the device, discard it;
- * 3. if the risk is HIGH or CRITICAL, show a warning that contains no content;
+ * 3. if the risk is HIGH or CRITICAL, show a warning that contains no content
+ *    and add who sent it to the warning list;
  * 4. until the warning is opened, show it again when the phone is unlocked and
  *    when the original message is opened (see [AlertReminders]).
  *
- * Never logs, stores or forwards notification content, and never dismisses or
+ * Never logs, stores or forwards message text, and never dismisses or
  * changes the original notification.
  */
 class MessageNotificationListener : NotificationListenerService() {
@@ -73,11 +75,17 @@ class MessageNotificationListener : NotificationListenerService() {
         if (!app.deduplicator.firstTime(message)) return
 
         scope.launch {
-            val assessment = app.analyzer.analyse(message)
+            var assessment = app.analyzer.analyse(message)
+            if (!AlertThreshold.shouldAlert(assessment.level)) {
+                // Harmless alone: look at the whole visible conversation, once per conversation.
+                val conversation = NotificationAdapter.toConversation(fields) ?: return@launch
+                if (app.reminders.alreadyWarned(sbn.key)) return@launch
+                assessment = app.analyzer.analyse(conversation)
+            }
             if (AlertThreshold.shouldAlert(assessment.level)) {
-                val payload = AlertPayload.from(message.source, assessment)
-                val entry = app.reminders.track(payload, sbn.key)
-                entry.notificationId = app.notifier.show(payload, reminder = false)
+                val record = app.alerts.add(message.senderDisplayName, AlertPayload.from(message.source, assessment))
+                val entry = app.reminders.track(record, sbn.key)
+                entry.notificationId = app.notifier.show(record, reminder = false)
             }
         }
     }
@@ -85,17 +93,23 @@ class MessageNotificationListener : NotificationListenerService() {
     /**
      * The person opened the original WhatsApp or email notification (or the chat,
      * which makes the app clear it): they are about to read the message, so an
-     * unopened warning pops up again now.
+     * unopened warning appears now: as a full screen if the user allowed it,
+     * otherwise as a notification.
      */
     override fun onNotificationRemoved(sbn: StatusBarNotification, rankingMap: RankingMap, reason: Int) {
         if (reason != REASON_CLICK && reason != REASON_APP_CANCEL) return
         if (app.settings.monitoringPaused || !SupportedApps.isSupported(sbn.packageName)) return
-        app.reminders.onSourceOpened(sbn.key)?.let { remind(it) }
+        val entry = app.reminders.onSourceOpened(sbn.key) ?: return
+        scope.launch {
+            // Let the message open first, or it would cover the warning.
+            delay(OPEN_DELAY_MILLIS)
+            if (!app.notifier.popUp(entry.record)) remind(entry)
+        }
     }
 
     private fun remind(entry: AlertReminders.Pending) {
         entry.notificationId?.let { app.notifier.cancel(it) }
-        entry.notificationId = app.notifier.show(entry.payload, reminder = true)
+        entry.notificationId = app.notifier.show(entry.record, reminder = true)
     }
 
     private fun unregisterUnlockReceiver() {
@@ -121,9 +135,8 @@ class MessageNotificationListener : NotificationListenerService() {
             text = extras.getCharSequence(Notification.EXTRA_TEXT)?.toString(),
             bigText = extras.getCharSequence(Notification.EXTRA_BIG_TEXT)?.toString(),
             textLines = extras.getCharSequenceArray(Notification.EXTRA_TEXT_LINES)?.map { it.toString() } ?: emptyList(),
-            // Only the newest incoming message is analysed; earlier ones were seen before.
             // A message without a person was written by the phone's owner and is skipped.
-            messages = style?.messages?.lastOrNull { it.person != null }?.let { listOf(it) }?.mapNotNull { m ->
+            messages = style?.messages?.filter { it.person != null }?.mapNotNull { m ->
                 m.text?.toString()?.let { text -> m.person?.name?.toString() to text }
             } ?: emptyList(),
             conversationTitle = style?.conversationTitle?.toString(),
@@ -132,5 +145,10 @@ class MessageNotificationListener : NotificationListenerService() {
             isOngoing = sbn.isOngoing,
             postedAtMillis = sbn.postTime,
         )
+    }
+
+    private companion object {
+        /** Calibration: time for WhatsApp or the email app to finish opening on a slow phone. */
+        const val OPEN_DELAY_MILLIS = 1_500L
     }
 }

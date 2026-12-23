@@ -1,5 +1,6 @@
 package pt.guardiao.app.ui
 
+import android.text.format.DateUtils
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -10,7 +11,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.filled.Info
 import androidx.compose.material.icons.filled.Warning
 import androidx.compose.material3.Button
@@ -25,12 +25,19 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import pt.guardiao.app.R
+import pt.guardiao.app.notify.AlertNotifier
+import pt.guardiao.core.alert.AlertRecord
 import pt.guardiao.core.model.RiskLevel
+import java.time.Instant
+import java.time.LocalDate
+import java.time.ZoneId
 
 /** Minimum touch target for primary actions: larger than the 48dp guideline. */
 val BigTouch = 64.dp
@@ -42,7 +49,7 @@ fun PrimaryButton(text: String, onClick: () -> Unit, modifier: Modifier = Modifi
             Icon(icon, contentDescription = null)
             Spacer(Modifier.width(12.dp))
         }
-        Text(text, style = MaterialTheme.typography.labelLarge)
+        Text(text, style = MaterialTheme.typography.labelLarge, textAlign = TextAlign.Center)
     }
 }
 
@@ -53,7 +60,7 @@ fun SecondaryButton(text: String, onClick: () -> Unit, modifier: Modifier = Modi
             Icon(icon, contentDescription = null)
             Spacer(Modifier.width(12.dp))
         }
-        Text(text, style = MaterialTheme.typography.labelLarge)
+        Text(text, style = MaterialTheme.typography.labelLarge, textAlign = TextAlign.Center)
     }
 }
 
@@ -94,27 +101,59 @@ fun InfoCard(title: String, body: String, container: Color = MaterialTheme.color
     }
 }
 
-/** Risk banner: colour, icon and a written label, so colour is never the only cue. */
+/** Risk banner: colour, icon and a written headline, so colour is never the only cue. */
 @Composable
 fun RiskBanner(level: RiskLevel, headline: String, summary: String) {
     val style = riskStyle(level)
     val icon = when (level) {
         RiskLevel.CRITICAL, RiskLevel.HIGH -> Icons.Filled.Warning
-        RiskLevel.CAUTION -> Icons.Filled.Info
-        RiskLevel.NO_WARNING -> Icons.Filled.CheckCircle
+        // Not a tick: "no signs found" must not look like "safe".
+        RiskLevel.CAUTION, RiskLevel.NO_WARNING -> Icons.Filled.Info
     }
     Card(
         colors = CardDefaults.cardColors(containerColor = style.container, contentColor = style.content),
         modifier = Modifier.fillMaxWidth(),
     ) {
         Column(Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Icon(icon, contentDescription = null, modifier = Modifier.size(40.dp))
-                Spacer(Modifier.width(12.dp))
-                Text(levelLabel(level), style = MaterialTheme.typography.titleLarge)
-            }
+            Icon(icon, contentDescription = null, modifier = Modifier.size(48.dp))
             Text(headline, style = MaterialTheme.typography.headlineMedium, modifier = Modifier.semantics { heading() })
             Text(summary, style = MaterialTheme.typography.bodyLarge)
+        }
+    }
+}
+
+/** One warning in a list: who, where and when. The whole card is the button. */
+@Composable
+fun AlertCard(record: AlertRecord, onOpen: (AlertRecord) -> Unit) {
+    val style = riskStyle(record.payload.level)
+    Card(
+        onClick = { onOpen(record) },
+        colors = CardDefaults.cardColors(containerColor = style.container, contentColor = style.content),
+        modifier = Modifier.fillMaxWidth(),
+    ) {
+        Row(Modifier.padding(20.dp), verticalAlignment = Alignment.CenterVertically) {
+            Icon(Icons.Filled.Warning, contentDescription = null, modifier = Modifier.size(36.dp))
+            Spacer(Modifier.width(16.dp))
+            Column {
+                Text(AlertNotifier.describeSource(LocalContext.current, record), style = MaterialTheme.typography.titleLarge)
+                Text("${whenText(record)}. ${levelLabel(record.payload.level)}.", style = MaterialTheme.typography.bodyLarge)
+            }
+        }
+    }
+}
+
+/** "Hoje, às 14:32". Older warnings show the weekday, which is easier to remember than a date alone. */
+@Composable
+fun whenText(record: AlertRecord): String {
+    val context = LocalContext.current
+    val time = DateUtils.formatDateTime(context, record.atMillis, DateUtils.FORMAT_SHOW_TIME)
+    val date = Instant.ofEpochMilli(record.atMillis).atZone(ZoneId.systemDefault()).toLocalDate()
+    return when (date) {
+        LocalDate.now() -> stringResource(R.string.day_today, time)
+        LocalDate.now().minusDays(1) -> stringResource(R.string.day_yesterday, time)
+        else -> {
+            val day = DateUtils.FORMAT_SHOW_WEEKDAY or DateUtils.FORMAT_SHOW_DATE or DateUtils.FORMAT_NO_YEAR
+            stringResource(R.string.day_other, DateUtils.formatDateTime(context, record.atMillis, day).replaceFirstChar { it.uppercase() }, time)
         }
     }
 }

@@ -42,11 +42,13 @@ fun interface ContextProvider {
 object DisplayNameContextProvider : ContextProvider {
     private val PHONE_LIKE = Regex("""^[+\d][\d\s().-]{6,}$""")
 
+    fun isPhoneNumber(name: String?) = name != null && PHONE_LIKE.matches(name.trim())
+
     override fun contextFor(message: IncomingMessage): ConversationContext {
         if (message.source != MessageSource.WHATSAPP_NOTIFICATION) return ConversationContext.UNKNOWN
         val name = message.senderDisplayName?.trim() ?: return ConversationContext.UNKNOWN
         if (message.isGroupConversation == true) return ConversationContext.UNKNOWN
-        return ConversationContext(senderSavedAsContact = !PHONE_LIKE.matches(name))
+        return ConversationContext(senderSavedAsContact = !isPhoneNumber(name))
     }
 }
 

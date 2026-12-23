@@ -39,7 +39,7 @@ import pt.guardiao.core.model.SignalType.*
  */
 class RiskPolicy {
 
-    private class Facts(findings: List<Finding>, context: ConversationContext) {
+    private class Facts(findings: List<Finding>, context: ConversationContext, private val officialLinksOnly: Boolean) {
         private val ruleIds = findings.filter { it.provenance != Provenance.AI_MODEL }.map { it.ruleId }.toSet()
         private val ruleTypes = findings.filter { it.provenance != Provenance.AI_MODEL }.map { it.type }.toSet()
         private val aiTypes = findings.filter { it.provenance == Provenance.AI_MODEL }.map { it.type }.toSet()
@@ -53,7 +53,7 @@ class RiskPolicy {
         val familyClaim = has(FAMILY_IDENTITY_CLAIM) || (has(FAMILY_ADDRESS) && has(NEW_NUMBER_CLAIM))
         val familyAddress = has(FAMILY_ADDRESS, FAMILY_IDENTITY_CLAIM)
         val newNumber = has(NEW_NUMBER_CLAIM)
-        val organisation = has(BANK_CLAIM, AUTHORITY_CLAIM, COURIER_CLAIM, TECH_SUPPORT_CLAIM)
+        val organisation = has(BANK_CLAIM, AUTHORITY_CLAIM, COURIER_CLAIM, TECH_SUPPORT_CLAIM, SERVICE_CLAIM)
         val urgency = has(URGENCY, THREAT, DISTRESS_STORY)
         val threat = has(THREAT)
         val secrecy = has(SECRECY_REQUEST)
@@ -61,12 +61,20 @@ class RiskPolicy {
         val moneyRequest = has(MONEY_TRANSFER_REQUEST) || (has(BANK_ACCOUNT_NUMBER) && (familyAddress || urgency))
         val paymentDemand = has(PAYMENT_DEMAND)
         val unusualPayment = has(UNUSUAL_PAYMENT_METHOD)
+        /** A real overdue bill points to the official site; a fake one carries its own reference to pay. */
+        val payOutsideOfficialSite = !officialLinksOnly || Lexicon.PAYMENT_REFERENCE_ID in ruleIds
         val anyMoney = moneyRequest || paymentDemand || unusualPayment
         val credential = has(CREDENTIAL_REQUEST)
         val codeToSender = Lexicon.CODE_TO_SENDER_ID in ruleIds
         val verify = has(ACCOUNT_VERIFICATION_REQUEST)
         val remote = has(REMOTE_ACCESS_REQUEST)
         val lure = has(PRIZE_REFUND_OR_INVESTMENT)
+        val easyJob = has(EASY_MONEY_JOB)
+        val payToReceive = has(PAY_TO_RECEIVE)
+        val handover = has(HANDOVER_AT_HOME)
+        val coached = has(COACHED_LIE)
+        val callback = has(CALLBACK_REQUEST)
+        val newAccount = has(PAYMENT_DETAILS_CHANGED) && has(BANK_ACCOUNT_NUMBER)
         val maliciousLink = has(KNOWN_MALICIOUS_LINK)
         val strongLink = has(LOOKALIKE_DOMAIN, LINK_TEXT_MISMATCH, PUNYCODE_OR_MIXED_SCRIPT_DOMAIN, IP_ADDRESS_LINK) || maliciousLink
         val weakLink = has(LINK_SHORTENER, UNUSUAL_DOMAIN_ENDING, INSECURE_LINK, MALFORMED_LINK)
@@ -97,6 +105,10 @@ class RiskPolicy {
             f.strongLink && f.organisation && (f.verify || f.paymentDemand || f.credential)
         },
 
+        Rule("critical.coached_lie_with_money_or_pretext", RiskLevel.CRITICAL) { f, _ -> f.coached && (f.anyMoney || f.organisation || f.newNumber) },
+        Rule("critical.handover_with_pretext", RiskLevel.CRITICAL) { f, _ -> f.handover && (f.anyMoney || f.organisation || f.credential) },
+        Rule("critical.pay_to_receive", RiskLevel.CRITICAL) { f, _ -> f.payToReceive && (f.lure || f.credential || f.organisation) },
+
         // HIGH: clear manipulation pattern, but legitimate explanations are conceivable.
         Rule("high.code_request", RiskLevel.HIGH) { f, _ -> f.credential },
         Rule("high.remote_access", RiskLevel.HIGH) { f, _ -> f.remote },
@@ -111,14 +123,25 @@ class RiskPolicy {
             f.senderMismatch && (f.verify || f.anyMoney || link || f.credential || f.attachment)
         },
         Rule("high.sender_mismatch_with_pressure", RiskLevel.HIGH) { f, _ -> f.senderMismatch && (f.threat || f.urgency) },
-        Rule("high.organisation_payment_link", RiskLevel.HIGH) { f, link -> f.paymentDemand && f.organisation && (link || f.urgency) },
+        Rule("high.organisation_payment_link", RiskLevel.HIGH) { f, link -> 
+            f.paymentDemand && f.organisation && (link || f.notInContacts || f.urgency && f.payOutsideOfficialSite)
+        },
         Rule("high.lure_with_action", RiskLevel.HIGH) { f, link -> f.lure && (link || f.anyMoney || f.verify) },
         Rule("high.organisation_threat_link", RiskLevel.HIGH) { f, link -> f.organisation && f.threat && (link || f.verify) },
         Rule("high.new_number_secrecy", RiskLevel.HIGH) { f, _ -> f.newNumber && (f.secrecy || f.channelSwitch && f.urgency) },
 
+        Rule("high.coached_lie", RiskLevel.HIGH) { f, _ -> f.coached },
+        Rule("high.handover", RiskLevel.HIGH) { f, _ -> f.handover },
+        Rule("high.pay_to_receive", RiskLevel.HIGH) { f, _ -> f.payToReceive },
+        Rule("high.easy_money_job", RiskLevel.HIGH) { f, _ -> f.easyJob },
+        Rule("high.callback", RiskLevel.HIGH) { f, _ -> f.callback },
+        Rule("high.new_account_for_payments", RiskLevel.HIGH) { f, _ -> f.newAccount },
+        Rule("high.organisation_link_to_act", RiskLevel.HIGH) { f, link -> f.organisation && f.verify && link },
+
         // CAUTION: one notable sign. The advice is to verify, not an accusation.
         Rule("caution.new_number", RiskLevel.CAUTION) { f, _ -> f.newNumber },
         Rule("caution.money_request_unconfirmed_sender", RiskLevel.CAUTION) { f, _ -> f.moneyRequest && !f.knownContact },
+        Rule("caution.money_to_iban", RiskLevel.CAUTION) { f, _ -> f.moneyRequest && f.has(BANK_ACCOUNT_NUMBER) },
         Rule("caution.suspicious_link", RiskLevel.CAUTION) { f, _ -> f.strongLink },
         Rule("caution.weak_link_with_pressure", RiskLevel.CAUTION) { f, _ -> f.weakLink && (f.urgency || f.organisation || f.verify) },
         Rule("caution.sender_mismatch", RiskLevel.CAUTION) { f, _ -> f.senderMismatch },
@@ -138,8 +161,9 @@ class RiskPolicy {
         completeness: Completeness,
         hasLinks: Boolean,
         extraLimitations: Set<Limitation> = emptySet(),
+        officialLinksOnly: Boolean = false,
     ): RiskAssessment {
-        val facts = Facts(findings, context)
+        val facts = Facts(findings, context, officialLinksOnly)
         val link = hasLinks || facts.hasAnyLink
         val matched = rules.filter { it.condition(facts, link) }
         val level = matched.maxOfOrNull { it.level } ?: RiskLevel.NO_WARNING
@@ -187,9 +211,9 @@ class RiskPolicy {
         if (level == RiskLevel.NO_WARNING) return listOf(WHEN_IN_DOUBT_VERIFY)
         val actions = mutableListOf<RecommendedAction>()
         if (f.credential || f.verify) actions += NEVER_SHARE_CODES
-        if (f.anyMoney) actions += DO_NOT_SEND_MONEY
+        if (f.anyMoney || f.payToReceive || f.handover || f.newAccount) actions += DO_NOT_SEND_MONEY
         if (f.familyAddress || f.newNumber || f.notInContacts && f.moneyRequest) actions += CALL_KNOWN_NUMBER
-        if (f.organisation || f.senderMismatch) actions += CONTACT_ORGANISATION_OFFICIAL_CHANNEL
+        if (f.organisation || f.senderMismatch || f.callback) actions += CONTACT_ORGANISATION_OFFICIAL_CHANNEL
         if (link) actions += DO_NOT_OPEN_LINK
         if (f.remote) actions += DO_NOT_INSTALL_APPS
         if (f.attachment) actions += DO_NOT_OPEN_ATTACHMENT

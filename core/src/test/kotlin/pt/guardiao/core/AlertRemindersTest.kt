@@ -2,6 +2,7 @@ package pt.guardiao.core
 
 import org.junit.Test
 import pt.guardiao.core.alert.AlertPayload
+import pt.guardiao.core.alert.AlertRecord
 import pt.guardiao.core.alert.AlertReminders
 import pt.guardiao.core.model.Confidence
 import pt.guardiao.core.model.MessageSource
@@ -13,9 +14,9 @@ import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
 class AlertRemindersTest {
-    private val payload = AlertPayload(
+    private val payload = AlertRecord(0, "Maria", AlertPayload(
         RiskLevel.CRITICAL, Confidence.HIGH, MessageSource.WHATSAPP_NOTIFICATION, emptyList(), emptyList(), emptySet(),
-    )
+    ))
     private var now = 0L
     private val minute = 60_000L
     private fun reminders() = AlertReminders(clock = { now })
@@ -49,13 +50,17 @@ class AlertRemindersTest {
         assertNull(r.onSourceOpened("another notification"))
     }
 
-    @Test fun `opening the warning stops all reminders`() {
+    @Test fun `opening the warning stops its reminders but not the others`() {
         val r = reminders()
         r.track(payload, "key")
-        r.acknowledgeAll()
+        r.acknowledge(payload)
         now = 60 * minute
         assertTrue(r.onDeviceUnlocked().isEmpty())
         assertNull(r.onSourceOpened("key"))
+        assertTrue(r.alreadyWarned("key"))
+        r.track(AlertRecord(1, "Outro", payload.payload), "other")
+        r.acknowledge(payload)
+        assertNotNull(r.onSourceOpened("other"))
     }
 
     @Test fun `reminders expire after a day`() {

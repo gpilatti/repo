@@ -1,37 +1,55 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Default language: European Portuguese (pt-PT). Short sentences, familiar words. -->
+<!-- Default language: European Portuguese (pt-PT). Short sentences, familiar words. "Carregar" for tapping. -->
 <resources>
     <string name="app_name">Guardião</string>
-    <string name="listener_label">Guardião: avisos de burla</string>
+    <string name="listener_label">Guardião</string>
     <string name="process_text_label">Verificar burla</string>
 
     <!-- Navigation -->
     <string name="tab_home">Início</string>
-    <string name="tab_protection">Proteção</string>
+    <string name="tab_alerts">Avisos</string>
     <string name="tab_help">Ajuda</string>
     <string name="back">Voltar</string>
 
     <!-- Home -->
-    <string name="home_status_active">A proteção automática está ativa</string>
-    <string name="home_status_active_detail">Vemos as notificações do WhatsApp e do email e avisamos se algo parecer burla. Não vemos tudo: veja o que fazemos em \"Proteção\".</string>
-    <string name="home_status_paused">A proteção automática está em pausa</string>
-    <string name="home_status_paused_detail">Não estamos a ver notificações. Pode continuar a verificar mensagens aqui.</string>
-    <string name="home_status_off">A proteção automática está desligada</string>
-    <string name="home_status_off_detail">Pode verificar qualquer mensagem aqui. Para avisos automáticos, ative em \"Proteção\".</string>
-    <string name="home_no_alerts">Nenhum aviso desde que o telemóvel foi ligado.</string>
-    <string name="home_last_alert">Último aviso: %1$s</string>
-    <string name="home_open_last_alert">Ver o último aviso</string>
+    <string name="home_status_active">Os avisos estão ligados</string>
+    <string name="home_status_active_detail">Se virmos sinais de burla, avisamos. Não apanhamos todas.</string>
+    <string name="home_status_paused">Os avisos estão parados</string>
+    <string name="home_status_paused_detail">Não estamos a ver as mensagens que chegam.</string>
+    <string name="home_status_off">Falta ligar os avisos</string>
+    <string name="home_status_off_detail">Ainda não conseguimos avisar quando chega uma mensagem suspeita.</string>
+    <string name="home_turn_on">Ligar os avisos</string>
+    <string name="home_last_alert">Último aviso</string>
+    <string name="home_all_alerts">Ver os %1$d avisos</string>
+    <string name="home_check_title">Recebeu algo estranho?</string>
     <string name="home_check_message">Verificar uma mensagem</string>
-    <string name="home_check_message_detail">Copie ou partilhe a mensagem e nós dizemos se tem sinais de burla.</string>
+    <string name="home_protection_settings">Definições dos avisos</string>
+
+    <!-- Warning list -->
+    <string name="alerts_title">Avisos</string>
+    <string name="alerts_empty">Ainda não há avisos.\n\nQuando uma mensagem parecer burla, fica aqui quem a enviou e a que horas, para a poder encontrar.</string>
+    <string name="alerts_intro">Carregue num aviso para ver o que fazer.</string>
+    <string name="alerts_privacy">Os avisos ficam só neste telemóvel, durante 30 dias. Guardamos quem enviou e a hora, nunca a mensagem.</string>
+    <string name="alerts_clear">Apagar todos os avisos</string>
+    <string name="alerts_clear_question">Apagar todos os avisos?</string>
+    <string name="alerts_clear_detail">As mensagens no WhatsApp e no email não são apagadas.</string>
+    <string name="alerts_clear_yes">Apagar</string>
+    <string name="alerts_clear_no">Não apagar</string>
+    <string name="source_whatsapp">no WhatsApp</string>
+    <string name="source_email">por email</string>
+    <string name="source_from">De %1$s, %2$s</string>
+    <string name="source_unknown_sender">Mensagem recebida %1$s</string>
 
     <!-- Check screen -->
     <string name="check_title">Verificar uma mensagem</string>
-    <string name="check_hint">Cole ou escreva aqui a mensagem</string>
-    <string name="check_paste">Colar mensagem</string>
-    <string name="check_run">Verificar</string>
-    <string name="check_try_example">Experimentar com um exemplo</string>
+    <string name="check_steps">1. Na mensagem, deixe o dedo carregado até ela ficar marcada.\n2. Carregue em Copiar. No WhatsApp, são duas folhas no cimo do ecrã.\n3. Volte aqui e carregue no botão.</string>
+    <string name="check_paste">Já copiei. Verificar</string>
+    <string name="check_nothing_copied">Ainda não há nenhuma mensagem copiada. Siga os passos 1 e 2 e volte aqui.</string>
+    <string name="check_write">Ou escreva a mensagem</string>
+    <string name="check_hint">Mensagem</string>
+    <string name="check_run">Verificar o que escrevi</string>
     <string name="check_privacy_note">A mensagem é verificada só neste telemóvel e não fica guardada.</string>
-    <string name="check_empty">Escreva ou cole uma mensagem primeiro.</string>
+    <string name="check_empty">Escreva primeiro a mensagem.</string>
     <string name="check_working">A verificar…</string>
 
     <!-- Result screen -->
@@ -39,85 +57,95 @@
     <string name="level_high">Risco alto</string>
     <string name="level_caution">Merece atenção</string>
     <string name="level_none">Sem sinais de alerta</string>
-    <string name="result_why">Porque é que avisamos</string>
+    <string name="result_listen">Ouvir em voz alta</string>
+    <string name="result_listen_failed">Este telemóvel não conseguiu ler em voz alta.</string>
+    <string name="result_why">Porque avisamos</string>
     <string name="result_what_to_do">O que deve fazer</string>
-    <string name="result_evidence">Partes da mensagem que nos chamaram a atenção</string>
-    <string name="result_limits">O que não conseguimos ver</string>
+    <string name="result_evidence">O que nos chamou a atenção</string>
     <string name="result_call_trusted">Ligar a alguém de confiança</string>
-    <string name="result_share">Pedir ajuda a alguém de confiança</string>
-    <string name="result_what_should_i_do">O que devo fazer?</string>
-    <string name="result_understood">Percebi</string>
-    <string name="result_from_alert">Este aviso veio de uma mensagem que recebeu. Por privacidade, não guardámos a mensagem.</string>
+    <string name="result_call_name">Ligar a %1$s</string>
+    <string name="result_share">Pedir ajuda por mensagem</string>
+    <string name="result_already_paid">Já enviei dinheiro ou dados</string>
+    <string name="result_understood">Percebi. Fechar</string>
+    <string name="result_find_message">Este aviso fica guardado em \"Avisos\". Não guardámos a mensagem.</string>
     <string name="share_subject">Pode ajudar-me a ver esta mensagem?</string>
     <string name="share_intro">Recebi uma mensagem e o Guardião avisou:</string>
     <string name="share_outro">Pode ligar-me para vermos juntos antes de eu fazer alguma coisa?</string>
 
-    <!-- Protection screen -->
-    <string name="protection_title">Proteção</string>
-    <string name="protection_whatsapp">WhatsApp</string>
-    <string name="protection_email">Email (Gmail, Outlook e outros)</string>
-    <string name="protection_manual">Verificar mensagens à mão</string>
-    <string name="state_on">Ligado</string>
-    <string name="state_off">Desligado</string>
-    <string name="state_paused">Em pausa</string>
-    <string name="state_always">Sempre disponível</string>
-    <string name="protection_whatsapp_detail">Vemos o texto que aparece na notificação. Não vemos conversas antigas, fotografias, áudios nem chamadas. Se as pré-visualizações estiverem desligadas, não vemos nada.</string>
-    <string name="protection_email_detail">Vemos só o início do email que aparece na notificação. Para verificar um email completo, copie o texto e use \"Verificar uma mensagem\".</string>
-    <string name="protection_manual_detail">Funciona sempre, mesmo sem dar acesso às notificações.</string>
-    <string name="protection_enable_access">Ativar avisos automáticos</string>
-    <string name="protection_manage_access">Gerir acesso às notificações</string>
-    <string name="protection_pause">Pausar avisos automáticos</string>
-    <string name="protection_resume">Retomar avisos automáticos</string>
-    <string name="protection_notifications_off">Os avisos do Guardião estão bloqueados nas definições do telemóvel. Sem isso, não o conseguimos avisar.</string>
-    <string name="protection_allow_notifications">Permitir avisos do Guardião</string>
+    <!-- Settings screen -->
+    <string name="protection_title">Definições dos avisos</string>
+    <string name="protection_read">Ver as mensagens que chegam</string>
+    <string name="protection_read_detail">WhatsApp e email. Mais nenhuma aplicação.</string>
+    <string name="protection_warn">Mostrar avisos</string>
+    <string name="protection_warn_detail">Um aviso no cimo do ecrã, com som.</string>
+    <string name="protection_popup">Aviso grande</string>
+    <string name="protection_popup_detail">Um aviso no ecrã inteiro quando abre a mensagem suspeita.</string>
+    <string name="protection_turn_on">Ligar</string>
+    <string name="protection_pause">Parar os avisos</string>
+    <string name="protection_resume">Ligar os avisos outra vez</string>
+    <string name="protection_limits_title">O que não conseguimos ver</string>
+    <string name="protection_limits_body">• Mensagens de uma conversa que já está aberta no ecrã.\n• Fotografias, áudios e chamadas.\n• SMS.\n• O resto de um email comprido. Copie o texto e use \"Verificar uma mensagem\".</string>
     <string name="protection_privacy_title">A sua privacidade</string>
-    <string name="protection_privacy_body">• O Guardião não tem acesso à Internet. As mensagens são verificadas só neste telemóvel.\n• Não guardamos mensagens, nomes nem números.\n• Os avisos no ecrã bloqueado não mostram o conteúdo.\n• Pode desligar tudo quando quiser.</string>
+    <string name="protection_privacy_body">• O Guardião não tem acesso à Internet. Tudo é verificado neste telemóvel.\n• Não guardamos as mensagens.\n• Guardamos quem enviou as mensagens suspeitas durante 30 dias, para as poder encontrar. Pode apagar em \"Avisos\".\n• Com o ecrã bloqueado, o aviso não mostra nomes.</string>
 
     <!-- Help screen -->
     <string name="help_title">Ajuda</string>
     <string name="help_already_paid_title">Já enviei dinheiro ou dados</string>
-    <string name="help_already_paid_body">1. Ligue já ao seu banco, para o número no verso do cartão ou no site oficial.\n2. Mude as palavras-passe que tenha partilhado.\n3. Apresente queixa na PSP, GNR ou Polícia Judiciária.\n4. Em caso de perigo imediato, ligue 112.</string>
+    <string name="help_already_paid_body">1. Ligue já ao seu banco. O número está no verso do cartão.\n2. Faça queixa na PSP, na GNR ou na Polícia Judiciária.\n3. Desconfie de quem prometer recuperar o dinheiro. É outra burla.\n\nSe estiver em perigo, ligue 112.</string>
+    <string name="help_line">Ligar à Linha Internet Segura</string>
+    <string name="help_line_detail">Depois de falar com o banco, pode ligar para a Linha Internet Segura, da APAV: 800 21 90 90. É gratuita e atende nos dias úteis.</string>
     <string name="help_rules_title">Regras simples</string>
-    <string name="help_rules_body">• Nunca partilhe códigos, PIN ou palavras-passe. O banco e a polícia nunca os pedem.\n• Se um familiar diz que mudou de número, ligue para o número antigo.\n• Não abra links de mensagens inesperadas.\n• Quem tem pressa ou pede segredo merece desconfiança.\n• Na dúvida, pare e fale com alguém de confiança.</string>
+    <string name="help_rules_body">• Nunca diga códigos, PIN ou palavras-passe. Nem ao banco, nem à polícia.\n• Um familiar mudou de número? Ligue para o número antigo.\n• Não abra links de mensagens que não esperava.\n• Pedem pressa ou segredo? É sinal de burla.\n• Combine com a família uma palavra secreta para confirmar pedidos de dinheiro.</string>
     <string name="help_trusted_title">Pessoa de confiança</string>
-    <string name="help_trusted_body">Opcional. Guarde o número de alguém a quem possa ligar quando tiver dúvidas. Fica só neste telemóvel.</string>
+    <string name="help_trusted_body">Escolha um filho, um amigo ou um vizinho. Em cada aviso haverá um botão para lhe ligar.</string>
+    <string name="help_trusted_pick">Escolher dos meus contactos</string>
+    <string name="help_trusted_type">Escrever o número</string>
     <string name="help_trusted_name">Nome</string>
     <string name="help_trusted_number">Número de telefone</string>
+    <string name="help_trusted_invalid">O número tem de ter pelo menos 9 algarismos.</string>
     <string name="help_trusted_save">Guardar</string>
-    <string name="help_trusted_saved">Guardado.</string>
-    <string name="help_trusted_remove">Apagar</string>
+    <string name="help_trusted_remove">Escolher outra pessoa</string>
+    <string name="help_more">Aprender a usar</string>
     <string name="help_practice">Ver um aviso de exemplo</string>
-    <string name="help_onboarding_again">Rever a introdução</string>
+    <string name="help_onboarding_again">Repetir a preparação</string>
 
-    <!-- Onboarding -->
+    <!-- Setup -->
+    <string name="onb_step">Passo %1$d de %2$d</string>
     <string name="onb_continue">Continuar</string>
     <string name="onb_not_now">Agora não</string>
     <string name="onb_finish">Começar</string>
+    <string name="onb_open_settings">Abrir as definições</string>
+    <string name="onb_granted">Já está ligado</string>
     <string name="onb_1_title">Olá. O Guardião ajuda a evitar burlas.</string>
-    <string name="onb_1_body">Quando uma mensagem parecer suspeita, explicamos porquê e o que deve fazer.</string>
-    <string name="onb_2_title">O que conseguimos ver</string>
-    <string name="onb_2_body">Se nos der permissão, vemos o texto que aparece nas notificações do WhatsApp e do email.\n\nNão vemos conversas antigas, fotografias, áudios nem chamadas. Não lemos outras aplicações.\n\nPode também copiar qualquer mensagem e verificá-la aqui.</string>
-    <string name="onb_3_title">A sua privacidade</string>
-    <string name="onb_3_body">As mensagens são verificadas só neste telemóvel. O Guardião não tem acesso à Internet e não guarda as suas mensagens.\n\nUma verificação automática pode falhar. Na dúvida, confirme sempre por outro meio.</string>
-    <string name="onb_4_title">Avisos no ecrã</string>
-    <string name="onb_4_body">Para o avisar quando chegar uma mensagem suspeita, precisamos de poder mostrar notificações. O telemóvel vai perguntar-lhe a seguir.</string>
-    <string name="onb_4_allow">Permitir avisos</string>
-    <string name="onb_5_title">Ver mensagens que chegam</string>
-    <string name="onb_5_body">Para avisos automáticos, ative o Guardião na lista \"Acesso a notificações\" do telemóvel. Vamos abrir essa página.\n\nO telemóvel vai mostrar um aviso geral sobre ler notificações. Nós só lemos WhatsApp e email.\n\nSe preferir não ativar, pode continuar a verificar mensagens à mão.</string>
-    <string name="onb_5_open">Abrir definições</string>
-    <string name="onb_6_title">Um aviso de exemplo</string>
-    <string name="onb_6_body">Veja como é um aviso. A mensagem é inventada.</string>
-    <string name="onb_6_show">Ver o exemplo</string>
-    <string name="onb_7_title">Peça ajuda quando precisar</string>
-    <string name="onb_7_body">Em cada aviso há um botão para pedir ajuda a alguém de confiança. Pode guardar o número dessa pessoa em \"Ajuda\".</string>
+    <string name="onb_1_body">Se chegar uma mensagem suspeita, avisamos e dizemos o que fazer.\n\nO Guardião não tem Internet e não guarda as suas mensagens.\n\nSe puder, faça estes passos com um familiar.</string>
+    <string name="onb_4_title">Podemos avisar?</string>
+    <string name="onb_4_body">O telemóvel vai fazer-lhe uma pergunta. Carregue em \"Permitir\".</string>
+    <string name="onb_4_allow">Continuar</string>
+    <string name="onb_5_title">Ver as mensagens que chegam</string>
+    <string name="onb_5_body">Faça este passo com um familiar, se puder.\n\nPara avisar, o Guardião tem de ver as mensagens do WhatsApp e do email quando chegam. Não vê as outras aplicações.\n\n1. Carregue no botão \"Abrir as definições\".\n2. Ligue o botão ao lado de \"Guardião\".\n3. Carregue em \"Permitir\".\n4. Volte atrás até ver este ecrã.</string>
+    <string name="onb_5_blocked">Não conseguiu ligar? Se o botão estiver cinzento, peça ajuda a um familiar: abra a página abaixo, carregue nos três pontos no cimo e em \"Permitir definições restritas\".</string>
+    <string name="onb_5_blocked_open">Abrir a página do Guardião</string>
+    <string name="onb_popup_title">Aviso grande no ecrã</string>
+    <string name="onb_popup_body">Se abrir uma mensagem suspeita, mostramos um aviso no ecrã inteiro.\n\n1. Carregue no botão \"Abrir as definições\".\n2. Procure \"Guardião\" e ligue o botão.\n3. Volte atrás até ver este ecrã.</string>
+    <string name="onb_done_title">Está pronto</string>
+    <string name="onb_done_body">Não precisa de fazer mais nada. Quando houver perigo, o Guardião avisa.\n\nPode falhar: na dúvida, pergunte a alguém de confiança.</string>
+    <string name="onb_done_manual_title">Os avisos não ficaram ligados</string>
+    <string name="onb_done_manual_body">Sem eles, o Guardião não consegue avisar quando chega uma burla.</string>
 
     <!-- Notifications -->
     <string name="channel_alerts">Avisos de burla</string>
     <string name="channel_alerts_description">Avisos quando uma mensagem tem sinais de burla</string>
     <string name="notif_public">O Guardião tem um aviso para si. Desbloqueie o telemóvel para ver.</string>
-    <string name="notif_source_whatsapp">Mensagem do WhatsApp</string>
-    <string name="notif_source_email">Email</string>
-    <string name="notif_source_other">Mensagem</string>
-    <string name="notif_open">Toque para ver o que fazer.</string>
-    <string name="notif_reminder">Lembrete: ainda não abriu este aviso.</string>
+    <string name="notif_open">Carregue para ver o que fazer.</string>
+    <string name="notif_reminder">Ainda não abriu este aviso.</string>
+    <string name="setting_on">%1$s: ligado</string>
+    <string name="setting_off">%1$s: desligado</string>
+    <string name="day_today">Hoje, às %1$s</string>
+    <string name="day_yesterday">Ontem, às %1$s</string>
+    <string name="day_other">%1$s, às %2$s</string>
+    <string name="find_whatsapp">Para a encontrar, abra o WhatsApp e procure %1$s.</string>
+    <string name="find_email">Para a encontrar, abra o email e procure %1$s.</string>
+    <string name="onb_turn_on_now">Ligar os avisos agora</string>
+    <string name="onb_later">Mais tarde</string>
+    <string name="check_trouble">Não consegue? Mostre a mensagem a alguém de confiança.</string>
 </resources>

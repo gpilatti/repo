@@ -35,12 +35,28 @@ object OfficialDomains {
         Brand(listOf("policiajudiciaria"), setOf("policiajudiciaria.pt")),
         Brand(listOf("bportugal", "bancodeportugal"), setOf("bportugal.pt")),
         Brand(listOf("whatsapp"), setOf("whatsapp.com", "whatsapp.net", "wa.me")),
+        Brand(listOf("sns", "sns24"), setOf("sns.gov.pt", "sns24.gov.pt", "min-saude.pt")),
+        Brand(listOf("ansr"), setOf("ansr.pt")),
+        Brand(listOf("emel"), setOf("emel.pt")),
+        Brand(listOf("edp"), setOf("edp.pt", "edp.com")),
+        Brand(listOf("meo"), setOf("meo.pt")),
+        Brand(listOf("bpi"), setOf("bancobpi.pt", "bpi.pt", "bpinet.pt")),
         Brand(listOf("paypal"), setOf("paypal.com", "paypal.me")),
         Brand(listOf("microsoft", "office365"), setOf("microsoft.com", "outlook.com", "live.com", "office.com", "office365.com")),
         Brand(listOf("apple", "icloud"), setOf("apple.com", "icloud.com"), exactOnly = true),
         Brand(listOf("netflix"), setOf("netflix.com")),
         Brand(listOf("amazon"), setOf("amazon.com", "amazon.es", "amazon.de", "amazon.fr"), exactOnly = true),
     )
+
+    /** Other organisations people hear from. Used only to recognise their real links. */
+    private val OTHER_OFFICIAL = setOf(
+        "sns.gov.pt", "sns24.gov.pt", "autenticacao.gov.pt", "psp.pt", "gnr.pt", "prociv.gov.pt", "epal.pt", "cp.pt",
+        "fidelidade.pt", "continente.pt", "vodafone.pt", "nos.pt", "galp.com", "endesa.pt", "photos.app.goo.gl",
+    )
+
+    /** True when the link really is on the site of a known organisation. */
+    fun isOfficial(host: String): Boolean =
+        OTHER_OFFICIAL.any { LinkParser.isOnDomain(host, it) } || BRANDS.any { b -> b.domains.any { LinkParser.isOnDomain(host, it) } }
 
     /** Public suffixes with two labels that we need to recognise. Not a full public suffix list. */
     val MULTI_LABEL_SUFFIXES = setOf(

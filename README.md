@@ -6,17 +6,18 @@ An Android app that helps older adults in Portugal recognise scams arriving by W
 
 ## What it does today
 
-- **Verificar uma mensagem**: paste, type, share or select any text and get a plain-language assessment.
-- **Avisos automáticos** (after the user turns on notification access): reads the text visible in WhatsApp and email notifications, analyses it on the phone, and shows a warning when the risk is high. The warning contains no message content. Until it is opened, it pops up again when the phone is unlocked (up to 3 times in 24 hours) and when the person opens the suspicious message.
-- **Ajuda**: what to do if you already paid, simple rules, an optional trusted-person phone number, a practice warning.
+- **Verificar uma mensagem**: copy a message and check it with one tap (or type, share or select it), with a plain-language answer that can be read aloud.
+- **Avisos automáticos** (after the user turns on notification access): reads the text visible in WhatsApp and email notifications, analyses it on the phone, and shows a warning when the risk is high. The warning says who sent the message, never what it said. Until it is opened, it pops up again when the phone is unlocked (up to 3 times in 24 hours) and when the person opens the suspicious message. With an optional permission, that last one is a full-screen warning.
+- **Avisos**: the list of warnings from the last 30 days, with sender and time, so the message can be found.
+- **Ajuda**: what to do if you already paid, simple rules, the APAV helpline, an optional trusted person chosen from the contacts, a practice warning.
 - No internet permission, no stored messages, no analytics, no backups.
 
 ## What it does not do
 
-- It does not read WhatsApp history, photos, audio or calls.
+- It does not read WhatsApp history, photos, audio, calls or SMS, nor messages in a chat that is already open.
 - It does not read full emails, only the notification preview.
 - It does not block, delete or reply to messages, and never contacts anyone by itself.
-- It does not guarantee that a message is safe. On a holdout set of new synthetic messages it caught 3 out of 9 scams. See [docs/TESTING_AND_EVALUATION.md](docs/TESTING_AND_EVALUATION.md).
+- It does not guarantee that a message is safe. On a holdout set of new synthetic messages it caught 19 out of 40 scams, with no false alarms in 40 everyday messages. See [docs/TESTING_AND_EVALUATION.md](docs/TESTING_AND_EVALUATION.md).
 
 ## Project layout
 
@@ -69,6 +70,7 @@ This installs a **test version**. It is not the final app and it is not on Googl
 
 ## Documentation
 
+- [Guia de instalação para familiares (pt-PT)](docs/GUIA_INSTALACAO.md)
 - [Feasibility and architecture](docs/FEASIBILITY_AND_ARCHITECTURE.md)
 - [Privacy and data flows](docs/PRIVACY_AND_DATA_FLOWS.md)
 - [Threat model and scenarios](docs/THREAT_MODEL_AND_SCENARIOS.md)

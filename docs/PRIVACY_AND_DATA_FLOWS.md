@@ -8,20 +8,24 @@ This document describes every data source, what is read, where it is processed, 
 
 - The app has **no internet permission**. Nothing it reads can leave the phone through the app. This is enforced by a test (`app/src/test/.../ManifestPolicyTest.kt`).
 - Message content is analysed **in memory** and discarded when the analysis ends.
-- The app **stores no messages, names, numbers or links**. It stores four settings (below).
-- Warning notifications contain **no message content**.
+- The app **stores no message text and no links**. For each warning it stores **who sent the message** (the name or number shown by WhatsApp or the email app), the time and the risk codes, for 30 days, only on the phone. It also stores four settings (below).
+- Warning notifications contain **no message content**. They name the sender only when the phone is unlocked.
 - App data is **excluded from cloud backup and device transfer**.
 
 ## Data sources
 
 | Source | Fields read | When | Processing | Lifetime |
 |---|---|---|---|---|
-| WhatsApp notification (`com.whatsapp`, `com.whatsapp.w4b`) | Title (contact name or number), newest incoming message text, group flag, post time | Each new notification, if the user enabled notification access and protection is not paused | In memory on the phone | Until analysis ends (milliseconds); a salted fingerprint is kept for de-duplication (see below) |
+| WhatsApp notification (`com.whatsapp`, `com.whatsapp.w4b`) | Title (contact name or number), the incoming messages visible in the notification (the newest alone; then, only for senders shown as a number, up to six of theirs together), group flag, post time | Each new notification, if the user enabled notification access and protection is not paused | In memory on the phone | Until analysis ends (milliseconds); a salted fingerprint is kept for de-duplication (see below) |
 | Email app notification (Gmail, Outlook, Samsung Email, SAPO Mail, Yahoo Mail) | Title (sender display name), subject line, preview text | Same | Same | Same |
 | Any other app's notification | **Nothing.** The package name is compared with the supported list before any field is read | Each notification | Package name comparison only | Not retained |
 | Text shared into the app or selected with "Verificar burla" | The text, up to 20,000 characters | When the user chooses to share | In memory | While the result screen is open; removed from the stored intent |
 | Text typed or pasted in "Verificar uma mensagem" | The text | When the user taps Verificar | In memory | While the screens are open |
-| Clipboard | The current clipboard text | Only when the user taps "Colar mensagem" | In memory | Same as typed text |
+| Clipboard | The current clipboard text | Only when the user taps "Já copiei. Verificar" | In memory | Same as typed text |
+
+**Trusted person**: "Escolher dos meus contactos" opens the system contact list. Android gives the app only the one number the person chose, so the contacts permission is not needed.
+
+**Read aloud**: "Ouvir em voz alta" passes our own warning text (never the message) to the phone's text-to-speech engine, which is another app and may use the internet.
 
 The app does not request access to contacts, SMS, call logs, files, location, the microphone, the camera or accessibility services.
 
@@ -30,9 +34,9 @@ The app does not request access to contacts, SMS, call logs, files, location, th
 | Data | Content | Where | Lifetime |
 |---|---|---|---|
 | Risk assessment | Level, signal types, short evidence excerpts | Memory | Discarded with the screen or after the alert is sent |
-| Alert payload | Enum codes only: level, confidence, source type, signal types, actions, limitations | The warning notification's intent | Until the notification is dismissed |
-| Last alert | The same codes and a timestamp | Memory (`RecentAlerts`) | Until the app process ends |
-| Pending reminders | The alert codes, a salted SHA-256 of the original notification's system key (the key can contain a phone number, so it is never kept as is), and counters | Memory (`AlertReminders`) | Until the person opens a warning, or 24 hours, at most 20 entries; lost when the process ends |
+| Alert payload | Enum codes only: level, confidence, source type, signal types, actions, limitations | Memory and the warning list | See next row. The notification's intent carries only the time of the warning |
+| Warning list | Sender as displayed (at most 60 characters), time, and the same codes | Private `SharedPreferences` (`AlertHistory`) | 30 days, at most 50 entries. The person can erase all of it in "Avisos" |
+| Pending reminders | The alert codes, a salted SHA-256 of the original notification's system key (the key can contain a phone number, so it is never kept as is), and counters | Memory (`AlertReminders`) | Until the person opens that warning, or 24 hours, at most 20 entries; lost when the process ends |
 | De-duplication fingerprints | SHA-256 of a random per-process salt plus source, sender and text | Memory | At most 6 hours and 200 entries; lost when the process ends. The random salt means fingerprints cannot be compared with a list of known texts or across restarts |
 
 Evidence excerpts (up to three short quotes from the message) are shown only on the result screen of a check the user started. They are never put in notifications or intents. IBANs are masked in evidence.
@@ -46,9 +50,9 @@ Stored in the app's private `SharedPreferences`:
 3. Trusted person's name, optional, entered by the user.
 4. Trusted person's phone number, optional, entered by the user.
 
-Items 3 and 4 are personal data of a third person, entered voluntarily, used only to open the phone app (`ACTION_DIAL`, which does not place a call). They can be deleted with "Apagar" in the Help screen, or by clearing the app's data or uninstalling.
+Items 3 and 4 are personal data of a third person, entered voluntarily, used only to open the phone app (`ACTION_DIAL`, which does not place a call). They can be deleted with "Escolher outra pessoa" in the Help screen, or by clearing the app's data or uninstalling.
 
-There is **no risk history** in the MVP. If a history is added later, it must be opt-in, store only codes and dates, and provide deletion.
+**Decision: keep the sender of flagged messages for 30 days.** The first version kept nothing, so a person could not tell which message a warning was about, or find it later. The sender's name is personal data of a third party: it is limited to flagged messages, to 30 days and to the phone, it can be erased, and the app says so in "Avisos" and in the settings.
 
 ## External services
 
@@ -62,7 +66,7 @@ The optional interfaces for link reputation and AI (`ThreatIntelligenceProvider`
 
 ## The user's own sharing
 
-"Pedir ajuda a alguém de confiança" opens Android's share sheet with a short text: the warning headline and reasons, and a request to call. **It never includes the message itself.** The user chooses the recipient and app. The app cannot see what happens afterwards.
+"Pedir ajuda por mensagem" opens Android's share sheet with a short text: the warning headline and reasons, and a request to call. **It never includes the message itself.** The user chooses the recipient and app. The app cannot see what happens afterwards.
 
 ## Logging and failures
 
@@ -76,16 +80,18 @@ The optional interfaces for link reputation and AI (`ThreatIntelligenceProvider`
 
 ## Reminders
 
-A warning that has not been opened pops up again (the same content-free notification, marked "Lembrete"):
+A warning that has not been opened pops up again (the same content-free notification, marked "Ainda não abriu este aviso"):
 
 - when the phone is unlocked: at most 3 times, at least 10 minutes apart, within 24 hours;
-- when the person opens the original WhatsApp or email notification, or the chat (the sending app then clears its notification): once.
+- when the person opens the original WhatsApp or email notification, or the chat (the sending app then clears its notification): once. If the person allowed "Aviso grande", the warning screen opens by itself at this moment instead of the notification.
 
-To know these moments, the listener receives Android's "phone unlocked" event and the reason a supported app's notification was removed. Neither carries message content. Opening any warning in the app stops all reminders.
+To know these moments, the listener receives Android's "phone unlocked" event and the reason a supported app's notification was removed. Neither carries message content. Opening a warning stops the reminders of that warning only.
+
+"Aviso grande" uses `SYSTEM_ALERT_WINDOW` ("aparecer por cima de outras aplicações") only so that Android lets the app open its own warning screen. Nothing is drawn over other apps, and `ManifestPolicyTest` fails if overlay drawing code is added. The permission is optional.
 
 ## Lock screen
 
-Warning notifications use `VISIBILITY_PRIVATE` with a neutral public version: "O Guardião tem um aviso para si. Desbloqueie o telemóvel para ver." The private version contains only the risk headline and the source type (for example "Mensagem do WhatsApp").
+Warning notifications use `VISIBILITY_PRIVATE` with a neutral public version: "O Guardião tem um aviso para si. Desbloqueie o telemóvel para ver." The private version contains the risk headline, the sender and the source (for example "De Maria, no WhatsApp").
 
 ## Backup
 
@@ -108,9 +114,9 @@ The privacy text in the app says "Não guardamos mensagens", not "nenhuma mensag
 
 - **Role**: because all processing happens on the user's device and nothing reaches the publisher, the publisher does not receive personal data from messages. The publisher is still responsible for the design (Article 25, data protection by design and by default) and for transparency (Articles 12 to 14) in the app and store listing.
 - **Household exemption** (Article 2(2)(c)): may cover the user's own processing on their phone, but does not remove the publisher's obligations for how the tool is designed. Get legal confirmation.
-- **Lawful basis**: consent for notification access (explicit, granular, revocable in Android settings), or legitimate interest of the user in fraud protection for the senders' data. Senders are not informed; the minimisation measures (in memory, no storage, no transfer) are what make this proportionate.
-- **Article 22 (automated decisions)**: the app does not take decisions with legal or similarly significant effects. It does not block, delete or send anything. It gives advice that the user can ignore. Profiling of senders does not occur: no data about a sender is kept.
-- **Special categories**: message content may reveal health, religion and so on. It is processed transiently and not stored. A DPIA (Article 35) is advisable because the app reads communications of third parties systematically, even if transiently. Recommended before public release.
+- **Lawful basis**: consent for notification access (explicit, granular, revocable in Android settings), or legitimate interest of the user in fraud protection for the senders' data. Senders are not informed; the minimisation measures (content only in memory, no transfer, 30-day limit on the sender of flagged messages) are what make this proportionate.
+- **Article 22 (automated decisions)**: the app does not take decisions with legal or similarly significant effects. It does not block, delete or send anything. It gives advice that the user can ignore. The app keeps the displayed name of the sender of a flagged message for 30 days, but does not score or profile senders. This is new and should be part of the DPIA.
+- **Special categories**: message content may reveal health, religion and so on. It is processed transiently and not stored (only the sender of flagged messages is). A DPIA (Article 35) is advisable because the app reads communications of third parties systematically, even if transiently. Recommended before public release.
 - **ePrivacy (Directive 2002/58/EC, Lei n.º 41/2004 in Portugal)**: the confidentiality of communications obligations bind providers of communication services; reading a notification on the recipient's own device with the recipient's consent is different from interception. Get legal confirmation, especially if any server component is added.
 - **Portugal**: Lei n.º 58/2019 implements the GDPR. The CNPD is the supervisory authority.
 - **EU AI Act**: the MVP uses no AI model. If an on-device or cloud model is added, a fraud-warning assistant for consumers is unlikely to be high-risk under Annex III, but the transparency obligations of Article 50 and the general-purpose model provider's terms should be checked at that point.

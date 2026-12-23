@@ -11,6 +11,19 @@
 
     <!-- Needed on Android 13+ to show warning notifications. Asked for in onboarding, with an explanation first. -->
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+    <!--
+        Lets the app open its own warning screen when the person opens the suspicious
+        message. Optional and off until the user turns it on in Android settings.
+        Nothing is ever drawn over other apps (ManifestPolicyTest checks this).
+    -->
+    <uses-permission android:name="android.permission.SYSTEM_ALERT_WINDOW" />
+
+    <!-- "Ouvir" reads the warning aloud with the phone's own voice. -->
+    <queries>
+        <intent>
+            <action android:name="android.intent.action.TTS_SERVICE" />
+        </intent>
+    </queries>
 
     <application
         android:name=".GuardiaoApp"
@@ -25,6 +38,7 @@
 
         <activity
             android:name=".MainActivity"
+            android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|uiMode|fontScale|density|keyboardHidden"
             android:exported="true"
             android:launchMode="singleTop"
             android:windowSoftInputMode="adjustResize">

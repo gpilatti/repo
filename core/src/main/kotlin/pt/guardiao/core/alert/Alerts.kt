@@ -65,9 +65,63 @@ data class AlertPayload(
     }
 }
 
-/** Delivers an alert through an approved Android interface (a notification). */
-fun interface AlertDispatcher {
-    fun dispatch(payload: AlertPayload)
+/**
+ * One entry of the warning list. Keeps who sent the message, as shown by the
+ * sending app, so the person can find it again. Never the message itself.
+ */
+class AlertRecord(val atMillis: Long, sender: String?, val payload: AlertPayload) {
+    val sender: String = sender.orEmpty().replace(Regex("\\s+"), " ").trim().take(60)
+
+    fun encode(): String = "$atMillis|${payload.encode()}|$sender"
+
+    override fun toString() = "AlertRecord(level=${payload.level}, [sender redacted])"
+
+    companion object {
+        /** Returns null for a damaged line, so one bad entry never hides the others. */
+        fun decode(line: String): AlertRecord? {
+            val parts = line.split("|", limit = 8)
+            if (parts.size != 8) return null
+            val at = parts[0].toLongOrNull() ?: return null
+            return AlertPayload.decode(parts.subList(1, 7).joinToString("|"))?.let { AlertRecord(at, parts[7], it) }
+        }
+    }
+}
+
+/** The warning list, newest first: at most [maxEntries], for [ttlMillis]. The app supplies the storage. */
+class AlertHistory(
+    private val load: () -> String,
+    private val save: (String) -> Unit,
+    private val ttlMillis: Long = 30L * 24 * 60 * 60 * 1000,
+    private val maxEntries: Int = 50,
+    private val clock: () -> Long = System::currentTimeMillis,
+) {
+    @Synchronized
+    fun all(): List<AlertRecord> {
+        val now = clock()
+        val stored = load()
+        val kept = stored.lines().mapNotNull(AlertRecord::decode).filter { now - it.atMillis <= ttlMillis }
+        // Expired entries leave the phone too, not only the screen.
+        write(kept, stored)
+        return kept
+    }
+
+    @Synchronized
+    fun add(sender: String?, payload: AlertPayload): AlertRecord {
+        val previous = all()
+        // The time identifies the entry, so two warnings never share one.
+        val at = maxOf(clock(), (previous.firstOrNull()?.atMillis ?: 0) + 1)
+        val record = AlertRecord(at, sender, payload)
+        write((listOf(record) + previous).take(maxEntries), null)
+        return record
+    }
+
+    @Synchronized
+    fun clear() = save("")
+
+    private fun write(records: List<AlertRecord>, current: String?) {
+        val text = records.joinToString("\n") { it.encode() }
+        if (text != current) save(text)
+    }
 }
 
 /** Which levels produce an automatic alert. CAUTION is shown only when the user checks a message. */

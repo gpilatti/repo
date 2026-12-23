@@ -127,14 +127,39 @@ Expected levels: `NO_WARNING` (Sem sinais de alerta), `CAUTION` (Merece atençã
 - **Sources**: Banco de Portugal: "o seu banco nunca lhe solicitará os seus dados de acesso… por telefone, e-mail ou SMS" (clientebancario.bportugal.pt) [official]; CGD, MB WAY, CTT and AT statements on what they do and do not send [official].
 - **Purpose**: check that urgency, money, banks or codes alone do not cause alarms. Examples: an OTP with "não partilhe este código", a bank safety notice, a family member asking to be repaid for dinner, an urgent work meeting, a condominium payment notice.
 - **Expected**: NO_WARNING, at most CAUTION.
-- **Tests**: B-01 to B-14, A-01, A-02, holdout H-10 to H-16.
+- **Tests**: B-01 to B-14, A-01, A-02, H-10 to H-16, L-01 to L-70.
+
+## Mechanisms added in December 2026
+
+Research date: 2026-12-23, by the agents in `.claude/agents/`. **No page was opened**: links are search results whose snippet matched, to be confirmed before being quoted. "General" means no Portuguese source was found. Tests: `s12_social_engineering.json` (E) and `s13_phishing_and_evasion.json` (C).
+
+| Mechanism | How it works on the person | What the engine looks for | Tests | Source |
+|---|---|---|---|---|
+| "Safe account" | Believes they are saving their money | Bank plus moving the balance | E-01, E-02, C-14 | [DN](https://www.dn.pt/sociedade/psp-regista-aumento-exponencial-de-burlas-com-falsos-funcionrios-bancrios) |
+| Card or cash collected at home | Convenience, someone at the door | `HANDOVER_AT_HOME` | E-03 to E-05 | [RR](https://rr.pt/noticia/pais/2025/02/03/falso-bancario-detido-por-burlar-idosos-em-quase-164-mil-euros/412191/) |
+| Coached lies to the bank, ignoring warnings | Disarms whoever could stop it | `COACHED_LIE` | E-07, E-08 | General |
+| "Do not answer the old number" | Cancels the advice to call back | `COACHED_LIE` | E-22 | General |
+| Recovery of lost money | Returns to someone already cheated | `PAY_TO_RECEIVE` | E-09 to E-11, C-35 | [DECO](https://www.deco.proteste.pt/investe/investimentos/mercados-moedas/artigos/2026/06/alerta-burla-digital-mais-sessenta-mil-euros-burlados) |
+| Pay to withdraw, inheritance, fake buyer | Pays so as not to lose a gain | `PAY_TO_RECEIVE` | E-19, E-29, E-37, E-38, C-26 | [RTP](https://www.rtp.pt/noticias/economia/cmvm-alerta-para-aumento-de-fraudes-em-supostos-investimentos-no-mercado-de-capitais_n1762728) |
+| Romance and fake emergencies | Affection or fear, then money | Distress plus money request | E-13, E-14, E-20, E-21 | [Diário de Notícias da Madeira](https://www.dnoticias.pt/2026/6/1/493962-psp-alerta-para-burla-amorosa/) |
+| Health, power, water, telecom and fines | Small plausible debt | `SERVICE_CLAIM` plus payment or link | E-24, E-26, E-35, C-01 to C-08 | [RR](https://rr.pt/noticia/pais/2025/08/19/pgr-alerta-para-mensagens-fraudulentas-via-whatsapp-sobre-alegadas-dividas-ao-sns/436747/) |
+| "Sent by mistake" refund | Honesty | Mistake plus return | E-39, C-25 | [RR](https://rr.pt/noticia/pais/2026/04/22/recebeu-dinheiro-no-mb-way-pode-ser-burla-avisa-a-policia/467923/) |
+| Paid tasks and money mules | Extra income | `EASY_MONEY_JOB` | E-40, E-41, C-34 | [RR](https://rr.pt/noticia/pais/2024/11/24/psp-alerta-conheca-as-nove-burlas-por-telefone-mais-utilizadas-pelos-criminosos/402848/) |
+| Changed bank details | Real supplier or condominium | `PAYMENT_DETAILS_CHANGED` plus IBAN | C-27, C-28 | General |
+| Purchase or renewal scare with a number | The scam continues by phone | `CALLBACK_REQUEST` | C-13, C-30 | General |
+| Screen sharing, linked devices, accessibility, card held to the phone | "Technical help" | Remote access | E-42, C-15 to C-20 | [Postal](https://postal.pt/nacional/parece-uma-chamada-normal-banco-pode-ser-burla-cgd-alerta-para-detalhe-whatsapp/) |
+| Text disguised to pass filters | None, aimed at software | Clean-up in `NormalizedText` | C-38 to C-45 | General |
+
+Weak on their own and therefore not forced to alert: early romance (E-12), emotional blackmail (E-15), wrong number (E-16), and only "Merece atenção": a carer with a power of attorney (E-28), forwarded charity appeals from friends (E-32).
+
+Messages that describe a scam ("se te ligarem a pedir códigos, desliga") are recognised as warnings, within the same sentence only.
 
 ## Attacks against the app itself
 
 | Threat | Mitigation | Test |
 |---|---|---|
 | Message tells an AI to classify it as safe | Deterministic rules decide; AI can only add grounded findings; tool-manipulation text is itself a signal | `InferenceTest`, D-03 |
-| Lookalike letters (Cyrillic "С") | Folding of common confusables | D-06 |
+| Lookalike, styled, spaced or invisible letters | Clean-up and folding | D-06, C-38 to C-45 |
 | Link with `brand.pt@evil.example` | User-info trick detected | `LinkTest` |
 | Punycode domain | Flagged | D-04 |
 | Malformed link to crash the parser | Parser returns null; finding is "link could not be read" | D-05, `LinkTest` |

@@ -28,16 +28,23 @@ object PtPtCatalog : ExplanationCatalog {
 
     override fun reason(type: SignalType, kind: FindingKind): String {
         val text = when (type) {
-            FAMILY_ADDRESS -> "A mensagem trata-o como familiar, mas não conseguimos confirmar quem a escreveu."
+            FAMILY_ADDRESS -> "A mensagem fala como se fosse da sua família. Não conseguimos confirmar que é."
             FAMILY_IDENTITY_CLAIM -> "Alguém diz ser seu familiar. Não conseguimos confirmar que é verdade."
             NEW_NUMBER_CLAIM -> "Diz que mudou de número. Esta é uma forma muito usada para enganar familiares."
             BANK_CLAIM -> "Diz falar em nome de um banco ou serviço de pagamentos."
             AUTHORITY_CLAIM -> "Diz falar em nome da polícia, das Finanças ou de outra entidade pública."
             COURIER_CLAIM -> "Fala de uma encomenda ou entrega."
             TECH_SUPPORT_CLAIM -> "Diz ser apoio técnico."
+            SERVICE_CLAIM -> "Diz falar em nome da saúde, da luz, da água, do telefone ou de outro serviço."
+            CALLBACK_REQUEST -> "Assusta com uma compra ou renovação e pede para ligar para um número."
+            COACHED_LIE -> "Diz-lhe para mentir ao banco, ignorar avisos ou não confirmar. Só um burlão pede isto."
+            PAYMENT_DETAILS_CHANGED -> "Diz que a conta para onde se paga mudou."
+            PAY_TO_RECEIVE -> "Pede para pagar primeiro para receber dinheiro depois."
+            HANDOVER_AT_HOME -> "Quer que entregue o cartão ou dinheiro a alguém."
+            EASY_MONEY_JOB -> "Promete dinheiro fácil e rápido."
             URGENCY -> "Pede para agir com pressa."
             THREAT -> "Ameaça com bloqueios, multas ou problemas com a justiça."
-            DISTRESS_STORY -> "Conta uma história de aflição para o levar a ajudar depressa."
+            DISTRESS_STORY -> "Conta uma história de aflição para conseguir ajuda depressa."
             SECRECY_REQUEST -> "Pede segredo ou para não falar com a família ou o banco."
             CHANNEL_SWITCH -> "Pede para falar por outro número ou outra aplicação."
             MONEY_TRANSFER_REQUEST -> "Pede dinheiro ou uma transferência."
@@ -67,7 +74,7 @@ object PtPtCatalog : ExplanationCatalog {
 
     override fun action(action: RecommendedAction) = when (action) {
         RecommendedAction.DO_NOT_SEND_MONEY -> "Não envie dinheiro nem faça pagamentos por agora."
-        RecommendedAction.CALL_KNOWN_NUMBER -> "Ligue à pessoa para o número que já tinha guardado. Não use o número desta mensagem."
+        RecommendedAction.CALL_KNOWN_NUMBER -> "Diz que é alguém que conhece? Ligue-lhe para o número que já tinha guardado. Não use o número desta mensagem."
         RecommendedAction.NEVER_SHARE_CODES -> "Nunca partilhe códigos, PIN ou palavras-passe. O banco e a polícia nunca os pedem."
         RecommendedAction.DO_NOT_OPEN_LINK -> "Não abra o link. Use a aplicação oficial ou o endereço que já conhece."
         RecommendedAction.CONTACT_ORGANISATION_OFFICIAL_CHANNEL -> "Contacte a entidade pelo número do seu cartão, extrato ou site oficial. Não use contactos desta mensagem."
