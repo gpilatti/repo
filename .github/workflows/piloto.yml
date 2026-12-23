@@ -74,3 +74,12 @@ jobs:
           adb shell am force-stop pt.guardiao.app; adb shell am start -n pt.guardiao.app/.MainActivity; Start-Sleep 5
           adb shell uiautomator dump /sdcard/s.xml
           if (-not (adb shell cat /sdcard/s.xml | Select-String 'Os avisos estão ligados')) { exit 1 }
+      - name: What the phone says
+        if: failure()
+        run: |
+          adb shell cmd notification allow_listener pt.guardiao.app/pt.guardiao.app.notify.MessageNotificationListener || true
+          adb shell settings get secure enabled_notification_listeners || true
+          adb shell appops get pt.guardiao.app || true
+          adb shell dumpsys notification | grep -iA25 "notification listeners" | head -60 || true
+          adb logcat -d | grep -iE "guardiao|NotificationListeners|ManagedServices" | tail -40 || true
+          exit 1

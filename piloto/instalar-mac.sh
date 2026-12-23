@@ -46,7 +46,6 @@ esac
 sdk=$(sh_ getprop ro.build.version.sdk)
 [ "$sdk" -ge 33 ] && sh_ pm grant $PKG android.permission.POST_NOTIFICATIONS >/dev/null
 sh_ appops set $PKG ACCESS_RESTRICTED_SETTINGS allow >/dev/null # se for preciso ligar à mão, o botão não fica cinzento
-sh_ cmd notification allow_listener $LISTENER >/dev/null
 sh_ appops set $PKG SYSTEM_ALERT_WINDOW allow >/dev/null
 
 # Confirma no próprio telemóvel, em vez de confiar nos comandos.
@@ -54,7 +53,15 @@ missing=0
 check() { if [ "$2" = 1 ]; then echo "  [ligado]  $1"; else echo "  [FALTA]   $1"; missing=1; fi; }
 has() { case $1 in *$2*) echo 1;; *) echo 0;; esac; }
 echo
-check "Ver as mensagens que chegam" "$(has "$(sh_ settings get secure enabled_notification_listeners)" "$PKG/")"
+# Logo a seguir à instalação, o telemóvel pode ainda não conhecer a aplicação: repetir.
+for _ in 1 2 3 4 5; do
+  reply=$(sh_ cmd notification allow_listener $LISTENER)
+  sleep 2
+  reading=$(has "$(sh_ settings get secure enabled_notification_listeners)" "$PKG/")
+  [ "$reading" = 1 ] && break
+done
+check "Ver as mensagens que chegam" "$reading"
+[ "$reading" = 1 ] || echo "            $reply"
 if [ "$sdk" -ge 33 ]; then
   check "Mostrar avisos" "$(has "$(sh_ dumpsys package $PKG | grep 'POST_NOTIFICATIONS: granted')" "granted=true")"
 else

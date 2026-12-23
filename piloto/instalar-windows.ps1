@@ -30,7 +30,8 @@ $ready = @($phones | Where-Object { $_ -match '\sdevice\s*$' })
 if ($ready.Count -eq 0) { Fail 'não encontro o telemóvel. Verifique o cabo e a "Depuração USB".' }
 if ($ready.Count -gt 1) { Fail 'há mais do que um telemóvel ligado. Deixe só um.' }
 
-function Phone { (& $adb shell @args 2>&1 | Out-String).Trim() }
+# -n: sem isto, o adb fica com o que a pessoa escreve no teclado.
+function Phone { (& $adb shell -n @args 2>&1 | Out-String).Trim() }
 
 Write-Host "Telemóvel: $(Phone getprop ro.product.manufacturer) $(Phone getprop ro.product.model), Android $(Phone getprop ro.build.version.release)"
 Write-Host "`nIsto dá ao Guardião acesso às notificações do WhatsApp e do email."
@@ -44,7 +45,6 @@ if ($result -notmatch 'Success') { Fail "o telemóvel recusou a instalação: $r
 $sdk = [int](Phone getprop ro.build.version.sdk)
 if ($sdk -ge 33) { Phone pm grant $pkg android.permission.POST_NOTIFICATIONS | Out-Null }
 Phone appops set $pkg ACCESS_RESTRICTED_SETTINGS allow | Out-Null # se for preciso ligar à mão, o botão não fica cinzento
-Phone cmd notification allow_listener $listener | Out-Null
 Phone appops set $pkg SYSTEM_ALERT_WINDOW allow | Out-Null
 
 # Confirma no próprio telemóvel, em vez de confiar nos comandos.
@@ -54,7 +54,15 @@ function Check($name, $on) {
     else { Write-Host "  [FALTA]   $name" -ForegroundColor Yellow; $script:missing = $true }
 }
 Write-Host ''
-Check 'Ver as mensagens que chegam' ((Phone settings get secure enabled_notification_listeners) -match [regex]::Escape("$pkg/"))
+# Logo a seguir à instalação, o telemóvel pode ainda não conhecer a aplicação: repetir.
+foreach ($try in 1..5) {
+    $reply = Phone cmd notification allow_listener $listener
+    Start-Sleep 2
+    $reading = (Phone settings get secure enabled_notification_listeners) -match [regex]::Escape("$pkg/")
+    if ($reading) { break }
+}
+Check 'Ver as mensagens que chegam' $reading
+if (-not $reading) { Write-Host "            $reply" }
 Check 'Mostrar avisos' ($sdk -lt 33 -or (Phone dumpsys package $pkg) -match 'POST_NOTIFICATIONS: granted=true')
 Check 'Aviso grande' ((Phone appops get $pkg SYSTEM_ALERT_WINDOW) -match 'allow')
 
