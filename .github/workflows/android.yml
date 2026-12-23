@@ -26,7 +26,7 @@ jobs:
         run: ./gradlew :core:test --stacktrace
 
       - name: App unit tests, lint and debug APK
-        run: ./gradlew :app:testDebugUnitTest :app:lintDebug :app:assembleDebug --stacktrace
+        run: ./gradlew -Drobolectric.dependency.repo.url=https://maven-central.storage-download.googleapis.com/maven2 :app:testDebugUnitTest :app:lintDebug :app:assembleDebug --stacktrace
 
       - name: Print lint report on failure
         if: failure()
