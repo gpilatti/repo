@@ -9,3 +9,8 @@ captures/
 *.keystore
 *.jks
 .env
+
+# Pilot package and its APK
+piloto/build/
+piloto/*.apk
+platform-tools/

@@ -1,0 +1,41 @@
+GUARDIÃO: PILOTO POR CABO
+
+Conte 10 a 15 minutos por pessoa. Leve um cabo USB que passe dados (alguns só carregam).
+Experimente primeiro num telemóvel seu.
+
+1. CONSENTIMENTO
+   Leia o ficheiro consentimento.html com a pessoa. Só avance se aceitar.
+
+2. PREPARAR O TELEMÓVEL
+   Definições > Acerca do telefone > (Informações do software) > carregar 7 vezes em
+   "Número de compilação". Depois, em "Opções de programador", ligar "Depuração USB".
+   Xiaomi, Redmi e POCO: ligar também "Instalar via USB" e "Depuração USB (definições de segurança)".
+   Samsung: se a opção estiver bloqueada, desligar antes o "Bloqueador automático" em Segurança e privacidade.
+
+3. LIGAR O CABO
+   Desbloquear o telemóvel e aceitar a pergunta "Permitir depuração USB".
+
+4. INSTALAR
+   Windows: descompactar a pasta e abrir instalar-windows.bat.
+            Se aparecer um aviso azul: "Mais informações" e "Executar assim mesmo".
+   Mac:     abrir o Terminal, escrever "bash " (com espaço), arrastar para lá o ficheiro
+            instalar-mac.sh e carregar em Enter.
+   No fim, as três linhas devem dizer [ligado].
+
+5. COM A PESSOA
+   No Guardião, carregar em "Continuar" e escolher a pessoa de confiança.
+
+6. TESTAR
+   Fechar a conversa no WhatsApp. De outro telemóvel, enviar:
+     Olá mãe, mudei de número, preciso que me faças uma transferência urgente de 300€
+   O aviso deve aparecer em segundos. Abrir a mensagem pela notificação: deve surgir o aviso grande.
+
+7. FECHAR A PORTA (não saltar)
+   Desligar a "Depuração USB" e as "Opções de programador". Voltar a ligar o Bloqueador automático.
+   Confirmar que o Guardião diz "Os avisos estão ligados".
+
+ATUALIZAR: repetir com o pacote novo. Os avisos e a pessoa de confiança mantêm-se.
+SAIR DO PILOTO: desinstalar o Guardião. Os dados são apagados com ele.
+
+ANOTAR POR PESSOA (sem nomes nem mensagens): modelo, versão do Android, o que falhou,
+onde hesitou, avisos falsos, burlas que passaram.

@@ -1,0 +1,74 @@
+name: Pilot installer
+
+# Runs the cable installer against real Android in an emulator.
+on:
+  push:
+    paths: ["app/**", "core/**", "piloto/**", ".github/workflows/piloto.yml"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  install:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    strategy:
+      fail-fast: false
+      matrix:
+        api: [30, 35]
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-java@v5
+        with: { distribution: temurin, java-version: "17" }
+      - uses: gradle/actions/setup-gradle@v5
+      - run: ./gradlew :app:assemblePilot && cp app/build/outputs/apk/pilot/app-pilot.apk piloto/guardiao.apk
+      - name: Start Android ${{ matrix.api }}
+        run: |
+          sudo chmod 666 /dev/kvm
+          export PATH="$ANDROID_HOME/cmdline-tools/latest/bin:$ANDROID_HOME/emulator:$ANDROID_HOME/platform-tools:$PATH"
+          image="system-images;android-${{ matrix.api }};google_apis;x86_64"
+          yes | sdkmanager --install emulator platform-tools "$image" >/dev/null
+          echo no | avdmanager create avd -n p -k "$image" --force
+          nohup emulator -avd p -no-window -no-audio -no-boot-anim -gpu swiftshader_indirect >emulator.log 2>&1 &
+          timeout 600 adb wait-for-device shell 'while [ "$(getprop sys.boot_completed)" != 1 ]; do sleep 2; done'
+          echo "$ANDROID_HOME/platform-tools" >> "$GITHUB_PATH"
+      - name: Refuses without consent
+        run: |
+          if echo nao | bash piloto/instalar-mac.sh; then exit 1; fi
+          if adb shell pm list packages | grep pt.guardiao.app; then exit 1; fi
+      - name: Installs and turns everything on (Mac and Linux script)
+        run: echo sim | bash piloto/instalar-mac.sh
+      - name: The app itself sees the permissions
+        run: |
+          shows() { # waits until the screen shows a text
+            for _ in $(seq 20); do
+              adb shell uiautomator dump /sdcard/s.xml >/dev/null 2>&1 && adb shell cat /sdcard/s.xml > s.xml && grep -q "$1" s.xml && return
+              sleep 3
+            done
+            echo "::error::missing on screen: $1"; grep -o 'text="[^"]*"' s.xml; return 1
+          }
+          tap() {
+            shows "text=\"$1\""
+            read -r x y < <(python3 - "$1" <<'P'
+          import re,sys
+          s=open('s.xml').read(); m=re.search(r'text="%s"[^>]*?bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"'%re.escape(sys.argv[1]),s)
+          a,b,c,d=map(int,m.groups()); print((a+c)//2,(b+d)//2)
+          P
+            )
+            adb shell input tap "$x" "$y"; sleep 2
+          }
+          tap Continuar
+          for step in 2 3 4; do shows "Passo $step de 6"; shows "Já está ligado"; tap Continuar; done
+          tap "Agora não"
+          shows "Está pronto"
+          tap Começar
+          shows "Os avisos estão ligados"
+      - name: Updates over itself and keeps the setup (Windows script)
+        shell: pwsh
+        run: |
+          'sim' | pwsh -NoProfile -File piloto/instalar-windows.ps1
+          if ($LASTEXITCODE -ne 0) { exit 1 }
+          adb shell am force-stop pt.guardiao.app; adb shell am start -n pt.guardiao.app/.MainActivity; Start-Sleep 5
+          adb shell uiautomator dump /sdcard/s.xml
+          if (-not (adb shell cat /sdcard/s.xml | Select-String 'Os avisos estão ligados')) { exit 1 }

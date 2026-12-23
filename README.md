@@ -25,6 +25,7 @@ An Android app that helps older adults in Portugal recognise scams arriving by W
 |---|---|
 | `core/` | Detection engine in plain Kotlin. No Android dependency. Unit tests and scenario fixtures |
 | `app/` | Android app: Jetpack Compose UI, notification listener, warning notifications |
+| `piloto/` | Cable installer for the pilot (Windows and Mac), consent sheet, packaging script |
 | `docs/` | Feasibility, privacy, threat model, testing, security review |
 | `.github/workflows/android.yml` | Builds and tests everything on GitHub, and produces a debug APK |
 

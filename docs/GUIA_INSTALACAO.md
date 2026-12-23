@@ -12,7 +12,9 @@ Para filhos, netos ou vizinhos. Demora cerca de 10 minutos, com o telemóvel da 
 
 ## Instalar a versão de teste
 
-Siga a secção "Trying the app on a phone" do [README](../README.md).
+**No piloto, por cabo (recomendado).** Um ficheiro no computador instala a aplicação e liga as permissões. Os passos estão em [piloto/LEIA-ME.txt](../piloto/LEIA-ME.txt), e há uma [folha de consentimento](../piloto/consentimento.html) para imprimir.
+
+**Sem computador.** Siga a secção "Trying the app on a phone" do [README](../README.md).
 
 ## Preparar, com a pessoa ao lado
 
