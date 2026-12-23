@@ -29,9 +29,11 @@ jobs:
           export PATH="$ANDROID_HOME/cmdline-tools/latest/bin:$ANDROID_HOME/emulator:$ANDROID_HOME/platform-tools:$PATH"
           image="system-images;android-${{ matrix.api }};google_apis;x86_64"
           yes | sdkmanager --install emulator platform-tools "$image" >/dev/null
+          # avdmanager and emulator otherwise disagree on where virtual phones live
+          export ANDROID_AVD_HOME="$RUNNER_TEMP/avd" && mkdir -p "$ANDROID_AVD_HOME"
           echo no | avdmanager create avd -n p -k "$image" --force
           nohup emulator -avd p -no-window -no-audio -no-boot-anim -gpu swiftshader_indirect >emulator.log 2>&1 &
-          timeout 600 adb wait-for-device shell 'while [ "$(getprop sys.boot_completed)" != 1 ]; do sleep 2; done'
+          timeout 300 adb wait-for-device shell 'while [ "$(getprop sys.boot_completed)" != 1 ]; do sleep 2; done' || { cat emulator.log; exit 1; }
           echo "$ANDROID_HOME/platform-tools" >> "$GITHUB_PATH"
       - name: Refuses without consent
         run: |
